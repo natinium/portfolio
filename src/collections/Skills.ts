@@ -4,8 +4,8 @@ export const Skills: CollectionConfig = {
   slug: "skills",
   admin: {
     useAsTitle: "name",
-    defaultSort: "order",
   },
+  defaultSort: "order",
   access: {
     read: () => true,
   },
