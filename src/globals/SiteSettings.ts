@@ -8,7 +8,7 @@ export const SiteSettings: GlobalConfig = {
   slug: "site-settings",
   label: "Profile & Site",
   admin: {
-    group: "Content",
+    group: "Settings",
     description:
       "Identity, sidebar profile, stack, principles, experience, education and contact copy rendered across the site.",
   },

@@ -38,7 +38,13 @@ export default buildConfig({
       title: "Portfolio Admin",
     },
   },
-  collections: [Users, Media, Categories, Projects, Posts, Messages],
+  /**
+   * Order defines both the admin sidebar nav and the dashboard cards:
+   * entities are grouped by `admin.group` in first-appearance order, so the
+   * day-to-day content collections come first (Ghost/WordPress-style
+   * ergonomics) and utility collections (Media, Users) sit at the bottom.
+   */
+  collections: [Posts, Projects, Categories, Messages, Media, Users],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",

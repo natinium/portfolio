@@ -10,7 +10,7 @@ export const Messages: CollectionConfig = {
   defaultSort: "-createdAt",
   admin: {
     useAsTitle: "email",
-    group: "Contact",
+    group: "Inbox",
     description: "Submissions from the contact form on the home page.",
   },
   access: {

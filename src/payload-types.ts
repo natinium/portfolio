@@ -67,12 +67,12 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
-    media: Media;
-    categories: Category;
-    projects: Project;
     posts: Post;
+    projects: Project;
+    categories: Category;
     messages: Message;
+    media: Media;
+    users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -80,12 +80,12 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
-    media: MediaSelect<false> | MediaSelect<true>;
-    categories: CategoriesSelect<false> | CategoriesSelect<true>;
-    projects: ProjectsSelect<false> | ProjectsSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
     messages: MessagesSelect<false> | MessagesSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -128,185 +128,6 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: number;
-  alt: string;
-  _objectKey?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * Categories for articles and projects. Add one here and it appears instantly in the site filters.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories".
- */
-export interface Category {
-  id: number;
-  /**
-   * Display label, e.g. Mobile Architecture.
-   */
-  title: string;
-  /**
-   * Stable id used by the category filter links, e.g. mobile-architecture.
-   */
-  slug: string;
-  /**
-   * Article categories power the Writing filters; project categories power the Projects tabs.
-   */
-  kind: 'post' | 'project';
-  /**
-   * Phosphor icon shown next to the category name.
-   */
-  icon?:
-    | (
-        | 'article'
-        | 'stack'
-        | 'device-mobile'
-        | 'database'
-        | 'lightning'
-        | 'terminal-window'
-        | 'globe'
-        | 'cpu'
-        | 'code'
-        | 'rocket-launch'
-        | 'shield-check'
-        | 'puzzle-piece'
-        | 'brush'
-        | 'chart-line-up'
-      )
-    | null;
-  /**
-   * Optional. Shown as helper text in the admin only.
-   */
-  description?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "projects".
- */
-export interface Project {
-  id: number;
-  /**
-   * URL path segment — the page lives at /projects/<slug>.
-   */
-  slug: string;
-  /**
-   * Index shown in the mono eyebrow, e.g. 01.
-   */
-  number?: string | null;
-  title: string;
-  subtitle: string;
-  /**
-   * Project tab, e.g. Mobile Apps / Full Stack Web / DevTools — manage the list in the Taxonomy section.
-   */
-  category: number | Category;
-  year: string;
-  role?: string | null;
-  timeline?: string | null;
-  platform?: string | null;
-  /**
-   * Real product screenshot / artwork. Shown on the home card and the project hero — upload it to Media first.
-   */
-  coverImage: number | Media;
-  repoUrl?: string | null;
-  liveUrl?: string | null;
-  /**
-   * Technology tags, e.g. React Native, Go, PostgreSQL.
-   */
-  stack?: string[] | null;
-  /**
-   * One-paragraph summary used on the home project row.
-   */
-  summary: string;
-  metrics?:
-    | {
-        label: string;
-        value: string;
-        id?: string | null;
-      }[]
-    | null;
-  caseStudy?: {
-    /**
-     * 01 — The problem section.
-     */
-    problem?: string | null;
-    /**
-     * 02 — Architecture narrative.
-     */
-    architecture?: string | null;
-    /**
-     * Mermaid diagram source (sequenceDiagram / flowchart). Leave empty to hide the diagram.
-     */
-    mermaid?: string | null;
-    codeSnippet?: {
-      filename?: string | null;
-      lang?: ('typescript' | 'javascript' | 'go' | 'dart' | 'sql' | 'yaml' | 'python') | null;
-      code?: string | null;
-    };
-    figure?: {
-      /**
-       * Real figure image shown below the code artifact.
-       */
-      image?: (number | null) | Media;
-      alt?: string | null;
-      caption?: string | null;
-    };
-    highlights?:
-      | {
-          text: string;
-          id?: string | null;
-        }[]
-      | null;
-    /**
-     * Final production-impact quote rendered as a blockquote.
-     */
-    outcome?: string | null;
-  };
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -404,6 +225,159 @@ export interface Post {
   createdAt: string;
 }
 /**
+ * Categories for articles and projects. Add one here and it appears instantly in the site filters.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  /**
+   * Display label, e.g. Mobile Architecture.
+   */
+  title: string;
+  /**
+   * Stable id used by the category filter links, e.g. mobile-architecture.
+   */
+  slug: string;
+  /**
+   * Article categories power the Writing filters; project categories power the Projects tabs.
+   */
+  kind: 'post' | 'project';
+  /**
+   * Phosphor icon shown next to the category name.
+   */
+  icon?:
+    | (
+        | 'article'
+        | 'stack'
+        | 'device-mobile'
+        | 'database'
+        | 'lightning'
+        | 'terminal-window'
+        | 'globe'
+        | 'cpu'
+        | 'code'
+        | 'rocket-launch'
+        | 'shield-check'
+        | 'puzzle-piece'
+        | 'brush'
+        | 'chart-line-up'
+      )
+    | null;
+  /**
+   * Optional. Shown as helper text in the admin only.
+   */
+  description?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  alt: string;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: number;
+  /**
+   * URL path segment — the page lives at /projects/<slug>.
+   */
+  slug: string;
+  /**
+   * Index shown in the mono eyebrow, e.g. 01.
+   */
+  number?: string | null;
+  title: string;
+  subtitle: string;
+  /**
+   * Project tab, e.g. Mobile Apps / Full Stack Web / DevTools — manage the list in the Taxonomy section.
+   */
+  category: number | Category;
+  year: string;
+  role?: string | null;
+  timeline?: string | null;
+  platform?: string | null;
+  /**
+   * Real product screenshot / artwork. Shown on the home card and the project hero — upload it to Media first.
+   */
+  coverImage: number | Media;
+  repoUrl?: string | null;
+  liveUrl?: string | null;
+  /**
+   * Technology tags, e.g. React Native, Go, PostgreSQL.
+   */
+  stack?: string[] | null;
+  /**
+   * One-paragraph summary used on the home project row.
+   */
+  summary: string;
+  metrics?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  caseStudy?: {
+    /**
+     * 01 — The problem section.
+     */
+    problem?: string | null;
+    /**
+     * 02 — Architecture narrative.
+     */
+    architecture?: string | null;
+    /**
+     * Mermaid diagram source (sequenceDiagram / flowchart). Leave empty to hide the diagram.
+     */
+    mermaid?: string | null;
+    codeSnippet?: {
+      filename?: string | null;
+      lang?: ('typescript' | 'javascript' | 'go' | 'dart' | 'sql' | 'yaml' | 'python') | null;
+      code?: string | null;
+    };
+    figure?: {
+      /**
+       * Real figure image shown below the code artifact.
+       */
+      image?: (number | null) | Media;
+      alt?: string | null;
+      caption?: string | null;
+    };
+    highlights?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Final production-impact quote rendered as a blockquote.
+     */
+    outcome?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Submissions from the contact form on the home page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -417,6 +391,32 @@ export interface Message {
   read?: boolean | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -443,28 +443,28 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: number | User;
-      } | null)
-    | ({
-        relationTo: 'media';
-        value: number | Media;
-      } | null)
-    | ({
-        relationTo: 'categories';
-        value: number | Category;
+        relationTo: 'posts';
+        value: number | Post;
       } | null)
     | ({
         relationTo: 'projects';
         value: number | Project;
       } | null)
     | ({
-        relationTo: 'posts';
-        value: number | Post;
+        relationTo: 'categories';
+        value: number | Category;
       } | null)
     | ({
         relationTo: 'messages';
         value: number | Message;
+      } | null)
+    | ({
+        relationTo: 'media';
+        value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -507,118 +507,6 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
- */
-export interface UsersSelect<T extends boolean = true> {
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
-    | T
-    | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
-      };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
- */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  _objectKey?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories_select".
- */
-export interface CategoriesSelect<T extends boolean = true> {
-  title?: T;
-  slug?: T;
-  kind?: T;
-  icon?: T;
-  description?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "projects_select".
- */
-export interface ProjectsSelect<T extends boolean = true> {
-  slug?: T;
-  number?: T;
-  title?: T;
-  subtitle?: T;
-  category?: T;
-  year?: T;
-  role?: T;
-  timeline?: T;
-  platform?: T;
-  coverImage?: T;
-  repoUrl?: T;
-  liveUrl?: T;
-  stack?: T;
-  summary?: T;
-  metrics?:
-    | T
-    | {
-        label?: T;
-        value?: T;
-        id?: T;
-      };
-  caseStudy?:
-    | T
-    | {
-        problem?: T;
-        architecture?: T;
-        mermaid?: T;
-        codeSnippet?:
-          | T
-          | {
-              filename?: T;
-              lang?: T;
-              code?: T;
-            };
-        figure?:
-          | T
-          | {
-              image?: T;
-              alt?: T;
-              caption?: T;
-            };
-        highlights?:
-          | T
-          | {
-              text?: T;
-              id?: T;
-            };
-        outcome?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -701,6 +589,76 @@ export interface PostsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects_select".
+ */
+export interface ProjectsSelect<T extends boolean = true> {
+  slug?: T;
+  number?: T;
+  title?: T;
+  subtitle?: T;
+  category?: T;
+  year?: T;
+  role?: T;
+  timeline?: T;
+  platform?: T;
+  coverImage?: T;
+  repoUrl?: T;
+  liveUrl?: T;
+  stack?: T;
+  summary?: T;
+  metrics?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  caseStudy?:
+    | T
+    | {
+        problem?: T;
+        architecture?: T;
+        mermaid?: T;
+        codeSnippet?:
+          | T
+          | {
+              filename?: T;
+              lang?: T;
+              code?: T;
+            };
+        figure?:
+          | T
+          | {
+              image?: T;
+              alt?: T;
+              caption?: T;
+            };
+        highlights?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        outcome?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  kind?: T;
+  icon?: T;
+  description?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "messages_select".
  */
 export interface MessagesSelect<T extends boolean = true> {
@@ -710,6 +668,48 @@ export interface MessagesSelect<T extends boolean = true> {
   read?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
