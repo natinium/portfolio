@@ -1,8 +1,8 @@
 /**
- * Resets admin-managed profile fields that still hold QA seed rows after
+ * Resets admin-managed profile fields that still hold demo seed rows after
  * scripts/purge-demo-content.mjs (which intentionally leaves site_settings
- * untouched). Experience rows from the QA seed are removed; everything else
- * is left as the owner set it.
+ * untouched). Experience rows from the demo seed are removed; everything
+ * else is left as the owner set it.
  *
  * Run:  node --env-file=.env scripts/reset-qa-profile.mjs
  */

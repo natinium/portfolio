@@ -1,9 +1,12 @@
 /**
- * Creates temporary, clearly-marked sample content for VISUAL QA of the new
- * design (two posts, two projects, avatar + cover images). All records are
- * prefixed "QA-" and removed again by scripts/purge-demo-content.mjs.
+ * Seeds clearly-marked demo content so a fresh install has something to look
+ * at: two posts, two projects, categories and a QA- avatar image. All records
+ * are prefixed "QA-" (or "Demo") and are removed again in one go with
+ * scripts/purge-demo-content.mjs. Requires the bundled payload config:
+ * run `bash scripts/payload-cli.sh generate:types` once so .payload-build
+ * exists before using this script.
  *
- * Run:  node --env-file=.env scripts/seed-qa-content.mjs
+ * Run:  node --env-file=.env scripts/seed-demo-content.mjs
  */
 import { getPayload } from "payload";
 import sharp from "sharp";
@@ -54,6 +57,23 @@ const settings = await payload.findGlobal({ slug: "site-settings" });
 await payload.updateGlobal({
   slug: "site-settings",
   data: {
+    // Identity fields are required by the global itself — fill them with demo
+    // values on fresh installs (purge-demo-content keeps site_settings, so
+    // re-seeding over an owner-configured profile would still keep their data
+    // because every key below is only applied when the field is still empty).
+    name: settings.name || "QA Demo Owner",
+    initials: settings.initials || "QA",
+    role: settings.role || "Full Stack & Mobile Engineer",
+    bio:
+      settings.bio ||
+      "Demo bio for the QA seed — replace it with your own story in the admin Identity tab.",
+    email: settings.email || "demo@example.com",
+    availability: settings.availability || "Available for new projects",
+    yearsExperience: settings.yearsExperience || "6+ yrs",
+    appsShipped: settings.appsShipped || "14 shipped",
+    focus: settings.focus || "iOS / Android & Distributed APIs",
+    contactHeadline:
+      settings.contactHeadline || "Demo contact headline — have something to build? Let's talk.",
     avatar: avatar.id,
     contactIntro:
       "Available for zero-to-one mobile builds, distributed backend architecture, and technical advisory. Send a quick note below or email me directly.",
