@@ -3,7 +3,8 @@ import type { CollectionConfig } from "payload";
 /**
  * Technical writeups rendered at /articles/[slug]. The rich body is a
  * blocks field so the admin can compose paragraphs, headings, code,
- * mermaid diagrams, figures, callouts and tables in any order.
+ * mermaid diagrams, figures, callouts and tables in any order. Card and
+ * hero images come from the Media collection (Cloudflare R2 uploads).
  */
 export const Posts: CollectionConfig = {
   slug: "posts",
@@ -44,6 +45,16 @@ export const Posts: CollectionConfig = {
       admin: { description: "Standfirst shown on the home ledger and article header." },
     },
     { name: "date", type: "date", required: true, admin: { position: "sidebar" } },
+    {
+      name: "coverImage",
+      type: "upload",
+      relationTo: "media",
+      admin: {
+        position: "sidebar",
+        description:
+          "Card image shown as the thumbnail on the home article list and as the article hero.",
+      },
+    },
     {
       name: "content",
       type: "blocks",
@@ -93,21 +104,10 @@ export const Posts: CollectionConfig = {
           labels: { singular: "Figure", plural: "Figures" },
           fields: [
             {
-              name: "preset",
-              type: "select",
-              options: [
-                { label: "Sync Telemetry (outbox queue)", value: "sync-telemetry" },
-                { label: "Latency Benchmark (bars)", value: "latency-benchmark" },
-                { label: "Frame Profiler (120Hz trace)", value: "frame-profiler" },
-                { label: "OTA Diff Bundle Sizes", value: "ota-diff-bundle" },
-              ],
-              admin: { description: "Auto-generated engineering chart." },
-            },
-            {
               name: "image",
               type: "upload",
               relationTo: "media",
-              admin: { description: "Optional real image — overrides the preset." },
+              admin: { description: "Real image from the Media collection." },
             },
             { name: "alt", type: "text" },
             { name: "caption", type: "text" },

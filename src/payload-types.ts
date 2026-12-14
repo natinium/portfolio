@@ -198,13 +198,9 @@ export interface Project {
   timeline?: string | null;
   platform?: string | null;
   /**
-   * Hand-drawn device specimen used on the home list and project hero.
+   * Real product screenshot / artwork. Shown on the home card and the project hero — upload it to Media first.
    */
-  mockupType: 'mobile' | 'web' | 'mobile-alt' | 'terminal';
-  /**
-   * Optional real screenshot — replaces the specimen mockup when set.
-   */
-  coverImage?: (number | null) | Media;
+  coverImage: number | Media;
   repoUrl?: string | null;
   liveUrl?: string | null;
   /**
@@ -242,11 +238,7 @@ export interface Project {
     };
     figure?: {
       /**
-       * Auto-generated engineering chart shown below the code.
-       */
-      preset?: ('sync-telemetry' | 'latency-benchmark' | 'frame-profiler' | 'ota-diff-bundle') | null;
-      /**
-       * Optional real figure image — overrides the preset.
+       * Real figure image shown below the code artifact.
        */
       image?: (number | null) | Media;
       alt?: string | null;
@@ -290,6 +282,10 @@ export interface Post {
    */
   excerpt: string;
   date: string;
+  /**
+   * Card image shown as the thumbnail on the home article list and as the article hero.
+   */
+  coverImage?: (number | null) | Media;
   content: (
     | {
         /**
@@ -323,11 +319,7 @@ export interface Post {
       }
     | {
         /**
-         * Auto-generated engineering chart.
-         */
-        preset?: ('sync-telemetry' | 'latency-benchmark' | 'frame-profiler' | 'ota-diff-bundle') | null;
-        /**
-         * Optional real image — overrides the preset.
+         * Real image from the Media collection.
          */
         image?: (number | null) | Media;
         alt?: string | null;
@@ -518,7 +510,6 @@ export interface ProjectsSelect<T extends boolean = true> {
   role?: T;
   timeline?: T;
   platform?: T;
-  mockupType?: T;
   coverImage?: T;
   repoUrl?: T;
   liveUrl?: T;
@@ -547,7 +538,6 @@ export interface ProjectsSelect<T extends boolean = true> {
         figure?:
           | T
           | {
-              preset?: T;
               image?: T;
               alt?: T;
               caption?: T;
@@ -574,6 +564,7 @@ export interface PostsSelect<T extends boolean = true> {
   title?: T;
   excerpt?: T;
   date?: T;
+  coverImage?: T;
   content?:
     | T
     | {
@@ -611,7 +602,6 @@ export interface PostsSelect<T extends boolean = true> {
         figure?:
           | T
           | {
-              preset?: T;
               image?: T;
               alt?: T;
               caption?: T;
@@ -734,6 +724,50 @@ export interface SiteSetting {
    */
   heroTitleRest: string;
   /**
+   * Primary button under the hero bio.
+   */
+  heroCtaLabel?: string | null;
+  /**
+   * Mono eyebrow above the work section title.
+   */
+  workEyebrow?: string | null;
+  /**
+   * Title of the work section.
+   */
+  workTitle?: string | null;
+  /**
+   * Mono eyebrow above the writing section title.
+   */
+  writingEyebrow?: string | null;
+  /**
+   * Title of the writing section.
+   */
+  writingTitle?: string | null;
+  /**
+   * Placeholder of the article search input.
+   */
+  writingSearchPlaceholder?: string | null;
+  /**
+   * Mono eyebrow above the capabilities title.
+   */
+  capabilitiesEyebrow?: string | null;
+  /**
+   * Title of the capabilities section.
+   */
+  capabilitiesTitle?: string | null;
+  /**
+   * Short paragraph next to the capabilities title.
+   */
+  capabilitiesIntro?: string | null;
+  /**
+   * Mono eyebrow above the contact headline.
+   */
+  contactEyebrow?: string | null;
+  /**
+   * Small note in the footer next to the location.
+   */
+  footerNote?: string | null;
+  /**
    * e.g. 6+ yrs
    */
   yearsExperience?: string | null;
@@ -787,6 +821,17 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   heroTitlePlain?: T;
   heroTitleAccent?: T;
   heroTitleRest?: T;
+  heroCtaLabel?: T;
+  workEyebrow?: T;
+  workTitle?: T;
+  writingEyebrow?: T;
+  writingTitle?: T;
+  writingSearchPlaceholder?: T;
+  capabilitiesEyebrow?: T;
+  capabilitiesTitle?: T;
+  capabilitiesIntro?: T;
+  contactEyebrow?: T;
+  footerNote?: T;
   yearsExperience?: T;
   appsShipped?: T;
   focus?: T;

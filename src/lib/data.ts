@@ -1,12 +1,41 @@
 import config from "@payload-config";
 import { getPayload } from "payload";
 import type { Media, Post, Project } from "@/payload-types";
-import type { PortfolioData, PostBlockVM, PostVM, ProfileVM, ProjectVM } from "./types";
+import type {
+  PortfolioData,
+  PostBlockVM,
+  PostBrief,
+  PostVM,
+  ProfileVM,
+  ProjectBrief,
+  ProjectVM,
+} from "./types";
 
 const asStringArray = (value: unknown): string[] => {
   if (!Array.isArray(value)) return [];
   return value.filter((item): item is string => typeof item === "string");
 };
+
+/**
+ * Defaults for every section heading/label rendered on the home page. They
+ * mirror the defaultValues in the SiteSettings "Sections" tab, so the site
+ * renders identical copy even before the global is saved in the admin —
+ * after which the admin values always win.
+ */
+export const SECTION_COPY_DEFAULTS = {
+  heroCtaLabel: "Selected Case Studies",
+  workEyebrow: "01 — Selected Work",
+  workTitle: "Projects & Case Studies",
+  writingEyebrow: "02 — Engineering Journal",
+  writingTitle: "Technical Writeups",
+  writingSearchPlaceholder: "Filter articles...",
+  capabilitiesEyebrow: "03 — Toolkit",
+  capabilitiesTitle: "Capabilities",
+  capabilitiesIntro:
+    "Core technologies I use to take web and mobile software from architecture to store release.",
+  contactEyebrow: "04 — Contact",
+  footerNote: "Press ⌘K to quick-jump",
+} as const;
 
 const mediaUrl = (value: number | Media | null | undefined) => {
   if (!value || typeof value === "number") return null;
@@ -17,6 +46,12 @@ const mediaUrl = (value: number | Media | null | undefined) => {
 export function mapProfile(raw: Record<string, unknown> | null | undefined): ProfileVM {
   const socialsRaw = Array.isArray(raw?.socials) ? raw.socials : [];
   const stackRaw = Array.isArray(raw?.stack) ? raw.stack : [];
+  const copy = (key: keyof typeof SECTION_COPY_DEFAULTS) => {
+    const value = raw?.[key];
+    return typeof value === "string" && value.trim().length > 0
+      ? value
+      : SECTION_COPY_DEFAULTS[key];
+  };
   return {
     name: (raw?.name as string) ?? "Portfolio",
     initials: (raw?.initials as string) ?? "NM",
@@ -29,6 +64,17 @@ export function mapProfile(raw: Record<string, unknown> | null | undefined): Pro
     heroTitleAccent: (raw?.heroTitleAccent as string) ?? "",
     heroTitleRest: (raw?.heroTitleRest as string) ?? "",
     contactHeadline: (raw?.contactHeadline as string) ?? "",
+    heroCtaLabel: copy("heroCtaLabel"),
+    workEyebrow: copy("workEyebrow"),
+    workTitle: copy("workTitle"),
+    writingEyebrow: copy("writingEyebrow"),
+    writingTitle: copy("writingTitle"),
+    writingSearchPlaceholder: copy("writingSearchPlaceholder"),
+    capabilitiesEyebrow: copy("capabilitiesEyebrow"),
+    capabilitiesTitle: copy("capabilitiesTitle"),
+    capabilitiesIntro: copy("capabilitiesIntro"),
+    contactEyebrow: copy("contactEyebrow"),
+    footerNote: copy("footerNote"),
     yearsExperience: (raw?.yearsExperience as string) || null,
     appsShipped: (raw?.appsShipped as string) || null,
     focus: (raw?.focus as string) || null,
@@ -67,7 +113,6 @@ export function mapProject(raw: Project): ProjectVM {
     role: raw.role || null,
     timeline: raw.timeline || null,
     platform: raw.platform || null,
-    mockupType: (raw.mockupType as ProjectVM["mockupType"]) ?? "mobile",
     repoUrl: raw.repoUrl || null,
     liveUrl: raw.liveUrl || null,
     stack: asStringArray(raw.stack),
@@ -89,15 +134,13 @@ export function mapProject(raw: Project): ProjectVM {
                 code: cs.codeSnippet.code,
               }
             : null,
-          figure:
-            cs?.figure && (cs.figure.preset || cs.figure.image)
-              ? {
-                  preset: cs.figure.preset || null,
-                  image: mediaUrl(cs.figure.image),
-                  alt: cs.figure.alt || null,
-                  caption: cs.figure.caption || null,
-                }
-              : null,
+          figure: cs?.figure?.image
+            ? {
+                image: mediaUrl(cs.figure.image),
+                alt: cs.figure.alt || null,
+                caption: cs.figure.caption || null,
+              }
+            : null,
           highlights: (cs?.highlights ?? [])
             .map((h) => h?.text)
             .filter((t): t is string => Boolean(t)),
@@ -126,7 +169,6 @@ export function mapPost(raw: Post): PostVM {
       case "figure":
         return {
           type: "figure",
-          preset: block.preset || null,
           image: mediaUrl(block.image),
           alt: block.alt || null,
           caption: block.caption || null,
@@ -152,6 +194,7 @@ export function mapPost(raw: Post): PostVM {
     tag: raw.tag,
     date: typeof raw.date === "string" ? raw.date : new Date(raw.date).toISOString(),
     readTime: raw.readTime || null,
+    coverImage: mediaUrl(raw.coverImage),
     content: blocks,
   };
 }
@@ -179,5 +222,57 @@ export async function getPortfolioData(): Promise<PortfolioData> {
     profile: mapProfile(settings as unknown as Record<string, unknown>),
     projects: projects.docs.map(mapProject),
     posts: posts.docs.map(mapPost),
+  };
+}
+
+/**
+ * Lightweight fetch for the chrome that wraps every route (bottom dock +
+ * command palette): identity fields and search briefs only — no post bodies,
+ * no case studies, no image payloads.
+ */
+export async function getChromeData(): Promise<{
+  initials: string;
+  email: string;
+  projectBriefs: ProjectBrief[];
+  postBriefs: PostBrief[];
+}> {
+  const payload = await getPayload({ config });
+
+  const [settings, projects, posts] = await Promise.all([
+    payload.findGlobal({ slug: "site-settings", depth: 0 }),
+    payload.find({
+      collection: "projects",
+      sort: "number",
+      depth: 0,
+      limit: 50,
+      select: { slug: true, title: true, subtitle: true, category: true, stack: true },
+    }),
+    payload.find({
+      collection: "posts",
+      sort: "-date",
+      depth: 0,
+      limit: 50,
+      select: { slug: true, title: true, tag: true, readTime: true },
+    }),
+  ]);
+
+  const profile = mapProfile(settings as unknown as Record<string, unknown>);
+
+  return {
+    initials: profile.initials,
+    email: profile.email,
+    projectBriefs: projects.docs.map((p) => ({
+      slug: p.slug,
+      title: p.title,
+      subtitle: p.subtitle,
+      category: p.category,
+      stack: asStringArray(p.stack),
+    })),
+    postBriefs: posts.docs.map((p) => ({
+      slug: p.slug,
+      title: p.title,
+      tag: p.tag,
+      readTime: p.readTime || null,
+    })),
   };
 }

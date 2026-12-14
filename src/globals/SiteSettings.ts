@@ -75,6 +75,78 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
+          label: "Sections",
+          fields: [
+            {
+              name: "heroCtaLabel",
+              type: "text",
+              defaultValue: "Selected Case Studies",
+              admin: { description: "Primary button under the hero bio." },
+            },
+            {
+              name: "workEyebrow",
+              type: "text",
+              defaultValue: "01 — Selected Work",
+              admin: { description: "Mono eyebrow above the work section title." },
+            },
+            {
+              name: "workTitle",
+              type: "text",
+              defaultValue: "Projects & Case Studies",
+              admin: { description: "Title of the work section." },
+            },
+            {
+              name: "writingEyebrow",
+              type: "text",
+              defaultValue: "02 — Engineering Journal",
+              admin: { description: "Mono eyebrow above the writing section title." },
+            },
+            {
+              name: "writingTitle",
+              type: "text",
+              defaultValue: "Technical Writeups",
+              admin: { description: "Title of the writing section." },
+            },
+            {
+              name: "writingSearchPlaceholder",
+              type: "text",
+              defaultValue: "Filter articles...",
+              admin: { description: "Placeholder of the article search input." },
+            },
+            {
+              name: "capabilitiesEyebrow",
+              type: "text",
+              defaultValue: "03 — Toolkit",
+              admin: { description: "Mono eyebrow above the capabilities title." },
+            },
+            {
+              name: "capabilitiesTitle",
+              type: "text",
+              defaultValue: "Capabilities",
+              admin: { description: "Title of the capabilities section." },
+            },
+            {
+              name: "capabilitiesIntro",
+              type: "textarea",
+              defaultValue:
+                "Core technologies I use to take web and mobile software from architecture to store release.",
+              admin: { description: "Short paragraph next to the capabilities title." },
+            },
+            {
+              name: "contactEyebrow",
+              type: "text",
+              defaultValue: "04 — Contact",
+              admin: { description: "Mono eyebrow above the contact headline." },
+            },
+            {
+              name: "footerNote",
+              type: "text",
+              defaultValue: "Press ⌘K to quick-jump",
+              admin: { description: "Small note in the footer next to the location." },
+            },
+          ],
+        },
+        {
           label: "Fact Sheet",
           fields: [
             { name: "yearsExperience", type: "text", admin: { description: "e.g. 6+ yrs" } },

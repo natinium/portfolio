@@ -1,8 +1,9 @@
 import type { CollectionConfig } from "payload";
 
 /**
- * A portfolio case study. Everything on the home "Work" row, the dedicated
- * /projects/[slug] page and its specimen mockup is driven from this collection.
+ * A portfolio case study. Everything on the home "Work" row and the dedicated
+ * /projects/[slug] page is driven from this collection — images come from the
+ * Media collection (Cloudflare R2 uploads) so every card shows real screenshots.
  */
 export const Projects: CollectionConfig = {
   slug: "projects",
@@ -50,28 +51,14 @@ export const Projects: CollectionConfig = {
     { name: "timeline", type: "text" },
     { name: "platform", type: "text" },
     {
-      name: "mockupType",
-      type: "select",
-      label: "Specimen Mockup",
-      required: true,
-      defaultValue: "mobile",
-      options: [
-        { label: "Mobile Wallet (dark)", value: "mobile" },
-        { label: "Web Telemetry Dashboard (dark)", value: "web" },
-        { label: "Mobile Tracker (light)", value: "mobile-alt" },
-        { label: "Terminal CLI (dark)", value: "terminal" },
-      ],
-      admin: {
-        description: "Hand-drawn device specimen used on the home list and project hero.",
-      },
-    },
-    {
       name: "coverImage",
       type: "upload",
       relationTo: "media",
+      required: true,
       admin: {
         position: "sidebar",
-        description: "Optional real screenshot — replaces the specimen mockup when set.",
+        description:
+          "Real product screenshot / artwork. Shown on the home card and the project hero — upload it to Media first.",
       },
     },
     { name: "repoUrl", type: "text", admin: { position: "sidebar" } },
@@ -137,24 +124,13 @@ export const Projects: CollectionConfig = {
         {
           name: "figure",
           type: "group",
-          label: "Telemetry Figure",
+          label: "Figure",
           fields: [
-            {
-              name: "preset",
-              type: "select",
-              options: [
-                { label: "Sync Telemetry (outbox queue)", value: "sync-telemetry" },
-                { label: "Latency Benchmark (bars)", value: "latency-benchmark" },
-                { label: "Frame Profiler (120Hz trace)", value: "frame-profiler" },
-                { label: "OTA Diff Bundle Sizes", value: "ota-diff-bundle" },
-              ],
-              admin: { description: "Auto-generated engineering chart shown below the code." },
-            },
             {
               name: "image",
               type: "upload",
               relationTo: "media",
-              admin: { description: "Optional real figure image — overrides the preset." },
+              admin: { description: "Real figure image shown below the code artifact." },
             },
             { name: "alt", type: "text" },
             { name: "caption", type: "text" },

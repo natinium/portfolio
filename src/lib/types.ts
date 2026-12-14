@@ -22,6 +22,17 @@ export interface ProfileVM {
   heroTitleAccent: string;
   heroTitleRest: string;
   contactHeadline: string;
+  heroCtaLabel: string;
+  workEyebrow: string;
+  workTitle: string;
+  writingEyebrow: string;
+  writingTitle: string;
+  writingSearchPlaceholder: string;
+  capabilitiesEyebrow: string;
+  capabilitiesTitle: string;
+  capabilitiesIntro: string;
+  contactEyebrow: string;
+  footerNote: string;
   yearsExperience?: string | null;
   appsShipped?: string | null;
   focus?: string | null;
@@ -47,7 +58,6 @@ export interface CodeSnippetVM {
 }
 
 export interface FigureVM {
-  preset?: string | null;
   image?: ImageVM | null;
   alt?: string | null;
   caption?: string | null;
@@ -74,12 +84,11 @@ export interface ProjectVM {
   role?: string | null;
   timeline?: string | null;
   platform?: string | null;
-  mockupType: "mobile" | "web" | "mobile-alt" | "terminal";
   repoUrl?: string | null;
   liveUrl?: string | null;
   stack: string[];
   summary: string;
-  coverImage?: ImageVM | null;
+  coverImage: ImageVM | null;
   metrics: MetricVM[];
   caseStudy: CaseStudyVM | null;
 }
@@ -91,7 +100,6 @@ export type PostBlockVM =
   | { type: "mermaid"; code: string; caption?: string | null }
   | {
       type: "figure";
-      preset?: string | null;
       image?: ImageVM | null;
       alt?: string | null;
       caption?: string | null;
@@ -107,6 +115,7 @@ export interface PostVM {
   tag: string;
   date: string;
   readTime?: string | null;
+  coverImage: ImageVM | null;
   content: PostBlockVM[];
 }
 
