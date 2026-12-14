@@ -1,0 +1,76 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": true,
+    "includes": [
+      "**",
+      // Payload-generated files: payload regenerates them with its own style
+      "!**/src/app/(payload)",
+      "!**/src/payload-types.ts",
+      "!**/src/migrations",
+      // SVG assets are XML, not a Biome language
+      "!**/*.svg",
+      // Local dev artifacts
+      "!**/media",
+      "!**/dev.log"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended"
+    }
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double",
+      "semicolons": "always"
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "on",
+        "useSortedAttributes": "on"
+      }
+    }
+  },
+  "overrides": [
+    {
+      // The frontend components intentionally mirror the approved single-file
+      // design: index keys over static demo arrays, plain <img> for canvas
+      // data URLs and the Payload R2 file route, locally-generated
+      // highlight.js / mermaid HTML, and click-to-dismiss overlays.
+      "includes": ["src/components/frontend/**", "src/app/(frontend)/globals.css"],
+      "linter": {
+        "rules": {
+          "suspicious": { "noArrayIndexKey": "off" },
+          "performance": { "noImgElement": "off" },
+          "security": { "noDangerouslySetInnerHtml": "off" },
+          "a11y": {
+            "useKeyWithClickEvents": "off",
+            "noStaticElementInteractions": "off"
+          },
+          "complexity": { "noImportantStyles": "off" }
+        }
+      }
+    }
+  ]
+}
