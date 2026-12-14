@@ -81,6 +81,32 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Tailwind v4 preflight no longer forces `cursor: pointer` on buttons
+   (v3 did), so interactive elements fall back to the browser's default
+   arrow cursor. Restore the pointer for everything clickable: buttons,
+   links, dock menu items, command palette rows, dropdown items, tabs,
+   selects, labels and <summary> toggles. Placed in @layer base so a
+   `cursor-*` utility can still override it per element. */
+@layer base {
+  button:not(:disabled),
+  a,
+  summary,
+  label,
+  select:not(:disabled),
+  [role="button"]:not(:disabled),
+  [role="checkbox"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]),
+  [role="radio"],
+  [role="tab"],
+  [role="combobox"],
+  [role="menuitem"],
+  [role="menuitemcheckbox"],
+  [role="menuitemradio"],
+  [role="option"] {
+    cursor: pointer;
+  }
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
