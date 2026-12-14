@@ -1,65 +1,160 @@
-# Portfolio — Natnael Mesele
+<div align="center">
 
-Personal portfolio + CMS. Next.js 16 (App Router, Turbopack), Payload 3,
-PostgreSQL (Neon in production), Cloudflare R2 for media, Tailwind 4,
-Biome, husky + commitlint.
+# Natinium
 
-## Structure
+**A developer-portfolio & blog platform with a full headless CMS — fork it, deploy it, make it yours in an afternoon.**
 
-```
-src/
-  app/(frontend)/    Public site: home, /projects/[slug], /articles/[slug]
-  app/(payload)/     Payload admin at /admin
-  collections/       Projects, Posts, Messages, Media, Users
-  globals/           SiteSettings global (profile, hero, section copy, skills, socials)
-  components/        frontend/ = design-system components ported from the
-                     approved single-file design (dock, palette, code blocks,
-                     mermaid)
-  lib/               Payload data loading + view-model mappers
-  migrations/        Idempotent Postgres migrations (applied at build)
-```
+[![Live site](https://img.shields.io/badge/live-natinium.vercel.app-2563EB?style=flat-square)](https://natinium.vercel.app)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square)](https://nextjs.org)
+[![Payload CMS](https://img.shields.io/badge/Payload_CMS-3-18181B?style=flat-square)](https://payloadcms.com)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38BDF8?style=flat-square)](https://tailwindcss.com)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square)](https://www.typescriptlang.org)
+[![License: MIT](https://img.shields.io/badge/license-MIT-22C55E?style=flat-square)](LICENSE)
 
-## Local development
+</div>
+
+---
+
+This is the code that powers **[natinium.vercel.app](https://natinium.vercel.app)** — my personal portfolio and engineering journal. Everything you see on the live site is content-managed: there is no hard-coded copy in the frontend. I open-sourced it because a self-hosted portfolio with a _real_ CMS is a thing most developers end up rebuilding over and over.
+
+Fork it, point it at your own Postgres and object storage, and you have a production-grade portfolio + blog with an admin panel your future self will actually enjoy writing in.
+
+| Writing                                  | Projects                                         | Article                                        |
+| ---------------------------------------- | ------------------------------------------------ | ---------------------------------------------- |
+| ![Home](.github/assets/preview-home.png) | ![Projects](.github/assets/preview-projects.png) | ![Article](.github/assets/preview-article.png) |
+
+## Why this one
+
+- **A real CMS, not markdown files** — Payload 3 admin at `/admin` runs on your own Postgres. Edit from any device, roll back, schedule, extend with Payload's plugin ecosystem.
+- **Everything is content** — profile, bio, fact sheet, section headings, skill groups, social links, footer note: all editable globals. Forking into _your_ portfolio is an admin-panel session, not a refactor.
+- **Built for long-form technical writing** — block-based articles with syntax-highlighted code (copy button included), Mermaid diagrams, figures with captions, callouts and tables. A floating dock, ⌘K command palette and category filters make it navigable.
+- **Case studies, not just cards** — projects support metrics rows, cover imagery and rich content blocks, so you can tell the whole story of a shipped product.
+- **Free-tier native** — designed end-to-end for Neon + Cloudflare R2 + Vercel free plans. Total running cost: $0.
+- **Typed and disciplined** — TypeScript strict, Biome lint/format on every commit via husky + commitlint (conventional commits).
+
+## Tech stack
+
+| Layer            | Choice                                                                                   |
+| ---------------- | ---------------------------------------------------------------------------------------- |
+| Framework        | Next.js 16 (App Router, Turbopack) + React 19                                            |
+| CMS              | Payload 3 (admin UI, local API, block-based rich content)                                |
+| Database         | PostgreSQL — [Neon](https://neon.tech) in production, embedded Postgres for local dev    |
+| Media            | Cloudflare R2 via Payload's S3 storage adapter (local-disk fallback without credentials) |
+| Styling          | Tailwind CSS 4, shadcn/ui primitives, Phosphor + Lucide icons                            |
+| Rendering extras | Mermaid diagrams, highlight.js code blocks, sharp image processing                       |
+| Quality          | TypeScript, Biome, husky, commitlint, lint-staged                                        |
+
+## Quick start
+
+Prereqs: **Node 20+** and npm. A database — the quickest is the bundled embedded Postgres.
 
 ```bash
-cp .env.example .env                # fill in values (see file)
-npm run dev                         # http://localhost:3000 (admin: /admin)
+git clone https://github.com/natinium/portfolio.git natinium && cd natinium
+npm install
+cp .env.example .env
 ```
 
-`scripts/payload-cli.sh generate:types` / `generate:importmap` / `migrate`
-wraps the Payload CLI so it runs headlessly on modern Node.
+Fill in `.env` (see [Environment variables](#environment-variables)). For a zero-setup local database:
+
+```bash
+npm run db          # boots an embedded PostgreSQL 17 on :54329
+```
+
+```bash
+npm run dev         # http://localhost:3000 — admin at /admin
+```
+
+Open `/admin` and create your admin account (first visit only). Then, if you want to look around before writing your own content:
+
+```bash
+node --env-file=.env scripts/seed-demo-content.mjs     # demo posts, projects, categories
+node --env-file=.env scripts/purge-demo-content.mjs    # …remove it all again later
+```
+
+## Deploying your own
+
+The whole stack fits on free tiers. Three accounts, ten minutes.
+
+### 1. Database — Neon
+
+1. Create a project at [neon.tech](https://neon.tech) and copy the **pooled** connection string (`...-pooler...`).
+2. Set it as `DATABASE_URI`.
+
+### 2. Media — Cloudflare R2
+
+1. In the Cloudflare dashboard, create an R2 bucket and a **public** bucket domain (R2 → Settings → Public access).
+2. Create an R2 API token with _Object Read & Write_ scope.
+3. Fill the `S3_*` variables and `NEXT_PUBLIC_R2_PUBLIC_URL` in `.env`. Without them the app falls back to local-disk storage, which is fine for development.
+
+### 3. Hosting — Vercel
+
+1. Push your fork to GitHub and import it on [Vercel](https://vercel.com).
+2. Add every variable from `.env` to the project's environment settings.
+3. Deploy. The build runs `payload migrate` before `next build`, so the schema is created on first deploy and updated idempotently on every one after.
+
+Branch model: `main` is production (auto-deploys), `dev` is the working branch.
+
+## Environment variables
+
+| Variable                                    | Required  | Description                                                     |
+| ------------------------------------------- | --------- | --------------------------------------------------------------- |
+| `DATABASE_URI`                              | yes       | Postgres connection string (Neon pooled URL in production)      |
+| `PAYLOAD_SECRET`                            | yes       | Secret for Payload sessions/encryption — `openssl rand -hex 32` |
+| `NEXT_PUBLIC_SERVER_URL`                    | yes       | Public origin, e.g. `https://your-site.vercel.app`              |
+| `S3_BUCKET`                                 | for media | R2 bucket name                                                  |
+| `S3_ENDPOINT`                               | for media | `https://<account_id>.r2.cloudflarestorage.com`                 |
+| `S3_REGION`                                 | for media | `auto`                                                          |
+| `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | for media | R2 API token credentials                                        |
+| `NEXT_PUBLIC_R2_PUBLIC_URL`                 | for media | Public bucket URL used to render images                         |
 
 ## Content management
 
-Everything visible is editable in the admin (`/admin`) — no content is
-hard-coded in the frontend:
+| Collection / Global         | What it drives                                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------------------------ |
+| **Profile & Site** (global) | Identity, bio, fact sheet, availability, contact band, section headings, stack groups, socials, footer |
+| **Posts**                   | Journal articles — blocks: paragraph, heading, code, mermaid, figure, callout, table                   |
+| **Projects**                | Case studies with required cover image, metrics, categories                                            |
+| **Categories**              | Taxonomy behind the writing/projects filters                                                           |
+| **Messages**                | Contact-form inbox — readable only in the admin                                                        |
+| **Media**                   | All uploads (R2 in production)                                                                         |
 
-- **Profile & Site** — identity, hero headline, section headings/eyebrows
-  ("Sections" tab), fact sheet, contact band, skill groups, social links,
-  footer note
-- **Projects** — case studies with a required cover image from Media
-  (metrics, mermaid diagrams, code artifacts, figures)
-- **Posts** — technical writeups with an optional card/hero image from Media,
-  composed from blocks (paragraph, heading, code, mermaid, figure, callout,
-  table)
-- **Messages** — contact-form inbox (public cannot read; admin marks read)
-- **Media** — all images, uploaded to Cloudflare R2 when the `S3_*` env vars
-  are present
+Useful utilities (all run with `node --env-file=.env`):
 
-Media uploads go to the Cloudflare R2 bucket `portfolio-media` via the
-S3-compatible API once the `S3_*` environment variables are present.
+| Script                           | Purpose                                                        |
+| -------------------------------- | -------------------------------------------------------------- |
+| `scripts/seed-demo-content.mjs`  | Fill the site with clearly-marked demo content                 |
+| `scripts/purge-demo-content.mjs` | Delete all demo content (keeps your admin account and profile) |
+| `scripts/seed-categories.mjs`    | Seed the category taxonomy used by the filters                 |
+| `scripts/reset-qa-profile.mjs`   | Reset profile fields after purging demo content                |
+| `scripts/r2-smoke-test.mjs`      | PUT → HEAD → DELETE check against your R2 bucket               |
+| `scripts/build-favicon.mjs`      | Rebuild favicon assets from `src/app/icon.svg`                 |
+| `scripts/local-db.mjs`           | Start/stop the embedded local Postgres                         |
+| `scripts/payload-cli.sh`         | Payload CLI wrapper (types, import map, migrations)            |
 
-## Resetting demo content
+## Project structure
 
-`node --env-file=.env scripts/purge-demo-content.mjs` deletes all projects,
-posts, messages and media (admin user and profile are kept).
+```
+src/
+  app/(frontend)/     Public site: home, /projects/[slug], /articles/[slug],
+                      /stack, /cv, /contact
+  app/(payload)/      Payload admin + API at /admin
+  collections/        Posts, Projects, Categories, Messages, Media, Users
+  globals/            SiteSettings (profile, headings, stack, socials)
+  components/         frontend/ — design-system components (dock, command
+                      palette, code blocks, mermaid renderer)
+  hooks/              Field hooks (slug sanitization)
+  lib/                Data loading + view-model mappers
+  migrations/         Idempotent Postgres migrations (applied at build)
+```
 
-## Production
+## Contributing
 
-- Hosted on Vercel, database on Neon (pooled connection string).
-- Build command runs `payload migrate` (idempotent) before `next build`,
-  so new collections are created on deploy without touching existing data.
-- Branch model: `dev` is the daily working branch, `main` is production
-  (pushes to `main` deploy automatically via the Vercel GitHub app).
-- Commit style: conventional commits (`type(scope): message`), enforced by
-  commitlint; Biome formats/lints via lint-staged pre-commit hook.
+Issues and PRs are welcome. The repo uses conventional commits (`feat:`, `fix:`, `chore:` …) enforced by commitlint; Biome formats and lints staged files on commit.
+
+## License
+
+[MIT](LICENSE) — free for personal and commercial use. If it helped you ship your own portfolio, a star is always appreciated.
+
+---
+
+Built and maintained by [Natnael Mesele](https://natinium.vercel.app) — full stack & mobile engineer.
