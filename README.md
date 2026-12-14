@@ -11,10 +11,10 @@ src/
   app/(frontend)/    Public site: home, /projects/[slug], /articles/[slug]
   app/(payload)/     Payload admin at /admin
   collections/       Projects, Posts, Messages, Media, Users
-  globals/           SiteSettings global (profile, hero, skills, socials)
+  globals/           SiteSettings global (profile, hero, section copy, skills, socials)
   components/        frontend/ = design-system components ported from the
                      approved single-file design (dock, palette, code blocks,
-                     mermaid, canvas telemetry figures, mockups)
+                     mermaid)
   lib/               Payload data loading + view-model mappers
   migrations/        Idempotent Postgres migrations (applied at build)
 ```
@@ -22,9 +22,7 @@ src/
 ## Local development
 
 ```bash
-node scripts/local-db.mjs start     # embedded PostgreSQL on :54329
 cp .env.example .env                # fill in values (see file)
-node --env-file=.env scripts/seed.mjs   # seed profile, projects, posts
 npm run dev                         # http://localhost:3000 (admin: /admin)
 ```
 
@@ -33,18 +31,28 @@ wraps the Payload CLI so it runs headlessly on modern Node.
 
 ## Content management
 
-Everything visible is editable in the admin (`/admin`):
+Everything visible is editable in the admin (`/admin`) — no content is
+hard-coded in the frontend:
 
-- **Profile & Site** — identity, hero headline, availability, contact band,
-  skill groups, social links
-- **Projects** — case studies (metrics, mermaid diagrams, code artifacts,
-  telemetry figures, optional cover image)
-- **Posts** — technical writeups composed from blocks (paragraph, heading,
-  code, mermaid, figure, callout, table)
+- **Profile & Site** — identity, hero headline, section headings/eyebrows
+  ("Sections" tab), fact sheet, contact band, skill groups, social links,
+  footer note
+- **Projects** — case studies with a required cover image from Media
+  (metrics, mermaid diagrams, code artifacts, figures)
+- **Posts** — technical writeups with an optional card/hero image from Media,
+  composed from blocks (paragraph, heading, code, mermaid, figure, callout,
+  table)
 - **Messages** — contact-form inbox (public cannot read; admin marks read)
+- **Media** — all images, uploaded to Cloudflare R2 when the `S3_*` env vars
+  are present
 
 Media uploads go to the Cloudflare R2 bucket `portfolio-media` via the
 S3-compatible API once the `S3_*` environment variables are present.
+
+## Resetting demo content
+
+`node --env-file=.env scripts/purge-demo-content.mjs` deletes all projects,
+posts, messages and media (admin user and profile are kept).
 
 ## Production
 
