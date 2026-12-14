@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { sanitizeSlug } from "../hooks/sanitizeSlug";
 
 /**
  * Real, admin-managed taxonomy. Articles and projects each hold a
@@ -33,9 +34,13 @@ export const Categories: CollectionConfig = {
       type: "text",
       required: true,
       unique: true,
+      hooks: {
+        beforeValidate: [sanitizeSlug],
+      },
       admin: {
         position: "sidebar",
-        description: "Stable id used by the category filter links, e.g. mobile-architecture.",
+        description:
+          "Stable id used by the category filter links, e.g. mobile-architecture — spaces, capitals and pasted paths are cleaned up on save.",
       },
     },
     {

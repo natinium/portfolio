@@ -136,7 +136,7 @@ export interface UserAuthOperations {
 export interface Post {
   id: number;
   /**
-   * URL path segment — the article lives at /articles/<slug>.
+   * Just the URL segment, e.g. test-article. The site adds /articles/ automatically — pasted paths, spaces and capitals are cleaned up on save.
    */
   slug: string;
   /**
@@ -237,7 +237,7 @@ export interface Category {
    */
   title: string;
   /**
-   * Stable id used by the category filter links, e.g. mobile-architecture.
+   * Stable id used by the category filter links, e.g. mobile-architecture — spaces, capitals and pasted paths are cleaned up on save.
    */
   slug: string;
   /**
@@ -299,7 +299,7 @@ export interface Media {
 export interface Project {
   id: number;
   /**
-   * URL path segment — the page lives at /projects/<slug>.
+   * Just the URL segment, e.g. my-project. The site adds /projects/ automatically — pasted paths, spaces and capitals are cleaned up on save.
    */
   slug: string;
   /**

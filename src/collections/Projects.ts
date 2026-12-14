@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { sanitizeSlug } from "../hooks/sanitizeSlug";
 
 /**
  * A portfolio case study. Everything on the Projects page and the dedicated
@@ -23,9 +24,13 @@ export const Projects: CollectionConfig = {
       type: "text",
       required: true,
       unique: true,
+      hooks: {
+        beforeValidate: [sanitizeSlug],
+      },
       admin: {
         position: "sidebar",
-        description: "URL path segment — the page lives at /projects/<slug>.",
+        description:
+          "Just the URL segment, e.g. my-project. The site adds /projects/ automatically — pasted paths, spaces and capitals are cleaned up on save.",
       },
     },
     {

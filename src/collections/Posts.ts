@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { sanitizeSlug } from "../hooks/sanitizeSlug";
 
 /**
  * Technical writeups rendered at /articles/[slug]. The rich body is a
@@ -24,9 +25,13 @@ export const Posts: CollectionConfig = {
       type: "text",
       required: true,
       unique: true,
+      hooks: {
+        beforeValidate: [sanitizeSlug],
+      },
       admin: {
         position: "sidebar",
-        description: "URL path segment — the article lives at /articles/<slug>.",
+        description:
+          "Just the URL segment, e.g. test-article. The site adds /articles/ automatically — pasted paths, spaces and capitals are cleaned up on save.",
       },
     },
     {
