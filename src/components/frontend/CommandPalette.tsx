@@ -12,9 +12,11 @@ interface CommandPaletteProps {
   projects: ProjectBrief[];
   posts: PostBrief[];
   email: string;
+  cvActive: boolean;
   onNavigate: (id: string) => void;
   onOpenProject: (slug: string) => void;
   onOpenPost: (slug: string) => void;
+  onOpenCV: () => void;
   onCopyEmail: () => void;
 }
 
@@ -25,9 +27,11 @@ export function CommandPalette({
   projects,
   posts,
   email,
+  cvActive,
   onNavigate,
   onOpenProject,
   onOpenPost,
+  onOpenCV,
   onCopyEmail,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState("");
@@ -43,7 +47,7 @@ export function CommandPalette({
   if (!open) return null;
 
   const q = query.trim().toLowerCase();
-  const matchedSections = items.filter((s) => s.label.toLowerCase().includes(q));
+  const matchedPages = items.filter((s) => s.label.toLowerCase().includes(q));
   const matchedProjects = projects.filter(
     (p) =>
       p.title.toLowerCase().includes(q) ||
@@ -51,18 +55,18 @@ export function CommandPalette({
       p.stack.some((t) => t.toLowerCase().includes(q)),
   );
   const matchedPosts = posts.filter(
-    (p) => p.title.toLowerCase().includes(q) || p.tag.toLowerCase().includes(q),
+    (p) => p.title.toLowerCase().includes(q) || p.category.toLowerCase().includes(q),
   );
 
   return (
     <div
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 p-4 pt-[14vh] backdrop-blur-[3px]"
+      className="no-print fixed inset-0 z-50 flex items-start justify-center bg-black/45 p-4 pt-[14vh] backdrop-blur-[3px]"
       onClick={onClose}
       role="dialog"
     >
       <div
-        className="w-full max-w-lg animate-enter overflow-hidden rounded-[18px] border border-white/10 bg-[#141413] text-neutral-100 shadow-2xl"
+        className="w-full max-w-lg animate-softFade overflow-hidden rounded-[18px] border border-white/10 bg-[#141413] text-neutral-100 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2.5 border-b border-white/[0.08] px-4 py-3">
@@ -70,7 +74,7 @@ export function CommandPalette({
           <input
             className="w-full bg-transparent text-base text-white placeholder-neutral-500 focus:outline-none sm:text-sm"
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Open project page, article, or section..."
+            placeholder="Open article, project page, CV, or section..."
             ref={inputRef}
             type="text"
             value={query}
@@ -81,28 +85,6 @@ export function CommandPalette({
         </div>
 
         <div className="max-h-[55vh] space-y-3 overflow-y-auto p-2 text-sm">
-          {matchedProjects.length > 0 && (
-            <div>
-              <div className="px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
-                Case Study Pages
-              </div>
-              {matchedProjects.map((p) => (
-                <button
-                  className="flex w-full items-center justify-between rounded-[10px] px-3 py-2 text-left transition hover:bg-white/[0.08]"
-                  key={p.slug}
-                  onClick={() => {
-                    onOpenProject(p.slug);
-                    onClose();
-                  }}
-                  type="button"
-                >
-                  <span className="font-medium text-neutral-100">{p.title}</span>
-                  <span className="font-mono text-xs text-neutral-400">{p.category}</span>
-                </button>
-              ))}
-            </div>
-          )}
-
           {matchedPosts.length > 0 && (
             <div>
               <div className="px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
@@ -127,12 +109,34 @@ export function CommandPalette({
             </div>
           )}
 
-          {matchedSections.length > 0 && (
+          {matchedProjects.length > 0 && (
             <div>
               <div className="px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
-                Home Sections
+                Case Study Pages
               </div>
-              {matchedSections.map((s) => (
+              {matchedProjects.map((p) => (
+                <button
+                  className="flex w-full items-center justify-between rounded-[10px] px-3 py-2 text-left transition hover:bg-white/[0.08]"
+                  key={p.slug}
+                  onClick={() => {
+                    onOpenProject(p.slug);
+                    onClose();
+                  }}
+                  type="button"
+                >
+                  <span className="font-medium text-neutral-100">{p.title}</span>
+                  <span className="font-mono text-xs text-neutral-400">{p.category}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {matchedPages.length > 0 && (
+            <div>
+              <div className="px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+                Views
+              </div>
+              {matchedPages.map((s) => (
                 <button
                   className="flex w-full items-center justify-between rounded-[10px] px-3 py-2 text-left transition hover:bg-white/[0.08]"
                   key={s.id}
@@ -152,7 +156,26 @@ export function CommandPalette({
             </div>
           )}
 
-          <div className="border-t border-white/[0.08] pt-1">
+          <div className="space-y-0.5 border-t border-white/[0.08] pt-1">
+            <button
+              className="flex w-full items-center justify-between rounded-[10px] px-3 py-2 text-left transition hover:bg-white/[0.08]"
+              onClick={() => {
+                onOpenCV();
+                onClose();
+              }}
+              type="button"
+            >
+              <span className="flex items-center gap-2.5 text-neutral-200">
+                <Icon className="text-[#60A5FA]" name="file-text" />
+                <span>Open CV / Printable Resume</span>
+              </span>
+              <span
+                className={`font-mono text-xs tabular ${cvActive ? "text-[#2563EB]" : "text-neutral-400"}`}
+              >
+                PDF
+              </span>
+            </button>
+
             <button
               className="flex w-full items-center justify-between rounded-[10px] px-3 py-2 text-left transition hover:bg-white/[0.08]"
               onClick={() => {

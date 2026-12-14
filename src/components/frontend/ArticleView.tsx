@@ -1,14 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import type { PostBlockVM, PostVM, ProfileVM } from "@/lib/types";
 import { ArticleFigure } from "./ArticleFigure";
 import { CodeBlock } from "./CodeBlock";
 import { Icon } from "./Icon";
 import { InlineRichText } from "./InlineRichText";
 import { MermaidDiagram } from "./MermaidDiagram";
-import { PortfolioImage } from "./PortfolioImage";
 
 interface ArticleViewProps {
   post: PostVM;
@@ -28,10 +29,30 @@ function formatDate(iso: string) {
   }
 }
 
+function AuthorAvatar({ profile }: { profile: ProfileVM }) {
+  const [errored, setErrored] = useState(false);
+  if (profile.avatar?.url && !errored) {
+    return (
+      <img
+        alt={profile.avatar.alt || profile.name}
+        className="h-8 w-8 rounded-full object-cover ring-1 ring-black/[0.1]"
+        onError={() => setErrored(true)}
+        src={profile.avatar.url}
+      />
+    );
+  }
+  return (
+    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#111110] font-mono text-[11px] font-semibold text-white">
+      {profile.initials}
+    </span>
+  );
+}
+
 export function ArticleView({ post, allPosts, profile }: ArticleViewProps) {
   const router = useRouter();
   const [progress, setProgress] = useState(0);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   const currentIndex = allPosts.findIndex((p) => p.slug === post.slug);
   const prevPost = allPosts[(currentIndex - 1 + allPosts.length) % allPosts.length];
@@ -47,6 +68,10 @@ export function ArticleView({ post, allPosts, profile }: ArticleViewProps) {
         text: (b as { text: string }).text,
       }));
   }, [post]);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Reading progress hairline listener
   useEffect(() => {
@@ -147,22 +172,27 @@ export function ArticleView({ post, allPosts, profile }: ArticleViewProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F9F9F8] pb-32 text-[#111110] animate-enter">
-      {/* 2px Top Reading Progress Hairline */}
-      <div className="fixed left-0 right-0 top-0 z-50 h-[2px] bg-black/[0.06]">
-        <div
-          className="h-full bg-[#2563EB] transition-[width] duration-100"
-          style={{ width: `${progress}%` }}
-        />
-      </div>
+    <div className="min-h-screen bg-[#F9F9F8] pb-32 text-[#111110] animate-pageReveal">
+      {/* 2px Top Reading Progress Hairline — portaled so the page reveal
+          transform can never re-anchor it */}
+      {mounted &&
+        createPortal(
+          <div className="no-print fixed left-0 right-0 top-0 z-50 h-[2px] bg-black/[0.06]">
+            <div
+              className="h-full bg-[#2563EB] transition-[width] duration-100"
+              style={{ width: `${progress}%` }}
+            />
+          </div>,
+          document.body,
+        )}
 
       {/* Sticky Article Breadcrumb Header */}
-      <header className="sticky top-0 z-30 border-b border-black/[0.08] bg-[#F9F9F8]/90 backdrop-blur-md">
+      <header className="no-print sticky top-0 z-30 border-b border-black/[0.08] bg-[#F9F9F8]/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-5 font-mono text-xs sm:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               className="inline-flex shrink-0 items-center gap-1.5 text-[#575752] transition hover:text-[#111110]"
-              onClick={() => router.push("/#writing")}
+              onClick={() => router.push("/")}
               type="button"
             >
               <Icon name="arrow-left" />
@@ -184,51 +214,47 @@ export function ArticleView({ post, allPosts, profile }: ArticleViewProps) {
       </header>
 
       {/* Article Header */}
-      <section className="mx-auto max-w-5xl border-b border-black/[0.08] px-5 pb-10 pt-12 sm:px-8 sm:pt-16">
-        <div className="mb-5 flex flex-wrap items-center gap-3 font-mono text-xs tabular text-[#6E6E68]">
-          <span className="font-medium text-[#2563EB]">{post.tag}</span>
-          <span className="text-neutral-300">·</span>
-          <span>{formatDate(post.date)}</span>
-          <span className="text-neutral-300">·</span>
-          <span>{post.readTime} read</span>
-        </div>
+      <section className="border-b border-black/[0.08] px-5 pb-10 pt-12 sm:px-8 sm:pt-16">
+        <div className="mx-auto max-w-5xl">
+          <div className="mb-5 flex flex-wrap items-center gap-3 font-mono text-xs tabular text-[#6E6E68]">
+            <span className="font-medium text-[#2563EB]">{post.category}</span>
+            <span className="text-neutral-300">·</span>
+            <span>{formatDate(post.date)}</span>
+            {post.readTime && (
+              <>
+                <span className="text-neutral-300">·</span>
+                <span>{post.readTime} read</span>
+              </>
+            )}
+          </div>
 
-        <h1 className="max-w-4xl text-balance text-3xl font-semibold leading-[1.08] tracking-[-0.03em] sm:text-5xl">
-          {post.title}
-        </h1>
+          <h1 className="max-w-4xl text-balance text-3xl font-semibold leading-[1.08] tracking-[-0.03em] sm:text-5xl">
+            {post.title}
+          </h1>
 
-        <p className="mt-5 max-w-3xl text-lg leading-relaxed text-pretty text-[#575752]">
-          {post.excerpt}
-        </p>
+          <p className="mt-5 max-w-3xl text-lg leading-relaxed text-pretty text-[#575752]">
+            {post.excerpt}
+          </p>
 
-        <div className="mt-8 flex items-center justify-between border-t border-black/[0.08] pt-6 font-mono text-xs">
-          <div className="flex items-center gap-3">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#111110] text-[11px] font-semibold text-white">
-              {profile.initials}
-            </span>
-            <div>
-              <div className="font-medium text-[#111110]">{profile.name}</div>
-              <div className="text-[#878780]">{profile.role}</div>
+          <div className="mt-8 flex items-center justify-between border-t border-black/[0.08] pt-6 font-mono text-xs">
+            <div className="flex items-center gap-3">
+              <AuthorAvatar profile={profile} />
+              <div>
+                <div className="font-medium text-[#111110]">{profile.name}</div>
+                <div className="text-[#878780]">{profile.role}</div>
+              </div>
+            </div>
+            <div className="hidden tabular text-[#878780] sm:block">
+              {Math.round(progress)}% read
             </div>
           </div>
-          <div className="hidden tabular text-[#878780] sm:block">{Math.round(progress)}% read</div>
         </div>
-
-        {post.coverImage?.url && (
-          <div className="mt-10 rounded-[24px] bg-[#EFEFEA] p-4 ring-1 ring-inset ring-black/[0.06] sm:p-6">
-            <PortfolioImage
-              className="w-full rounded-[12px] object-cover"
-              fallbackAlt={post.title}
-              image={post.coverImage}
-            />
-          </div>
-        )}
       </section>
 
       {/* Article Body + Sticky Table of Contents */}
       <main className="mx-auto grid max-w-5xl gap-12 border-b border-black/[0.08] px-5 py-12 sm:px-8 lg:grid-cols-12">
         {/* Sticky Left TOC */}
-        <aside className="lg:col-span-3">
+        <aside className="no-print lg:col-span-3">
           <div className="space-y-4 lg:sticky lg:top-24">
             <div className="font-mono text-[11px] uppercase tracking-wider text-[#878780]">
               Contents
@@ -261,35 +287,33 @@ export function ArticleView({ post, allPosts, profile }: ArticleViewProps) {
       </main>
 
       {/* Continue Reading Navigation */}
-      <footer className="mx-auto max-w-5xl px-5 pt-10 sm:px-8">
+      <footer className="no-print mx-auto max-w-5xl px-5 pt-10 sm:px-8">
         <div className="grid gap-4 sm:grid-cols-2">
-          <button
-            className="group rounded-[16px] border border-black/[0.08] bg-white p-5 text-left transition hover:border-[#2563EB]"
-            onClick={() => router.push(`/articles/${prevPost.slug}`)}
-            type="button"
+          <Link
+            className="group block rounded-[16px] border border-black/[0.08] bg-white p-5 text-left transition hover:border-[#2563EB]"
+            href={`/articles/${prevPost.slug}`}
           >
             <div className="mb-1 font-mono text-[11px] text-[#878780]">← Previous Writeup</div>
             <div className="text-base font-medium text-[#111110] transition group-hover:text-[#2563EB]">
               {prevPost.title}
             </div>
             <div className="mt-1 font-mono text-[11px] text-[#6E6E68]">
-              {prevPost.tag} · {prevPost.readTime}
+              {prevPost.category} · {prevPost.readTime}
             </div>
-          </button>
+          </Link>
 
-          <button
-            className="group rounded-[16px] border border-black/[0.08] bg-white p-5 text-right transition hover:border-[#2563EB]"
-            onClick={() => router.push(`/articles/${nextPost.slug}`)}
-            type="button"
+          <Link
+            className="group block rounded-[16px] border border-black/[0.08] bg-white p-5 text-right transition hover:border-[#2563EB]"
+            href={`/articles/${nextPost.slug}`}
           >
             <div className="mb-1 font-mono text-[11px] text-[#878780]">Next Writeup →</div>
             <div className="text-base font-medium text-[#111110] transition group-hover:text-[#2563EB]">
               {nextPost.title}
             </div>
             <div className="mt-1 font-mono text-[11px] text-[#6E6E68]">
-              {nextPost.tag} · {nextPost.readTime}
+              {nextPost.category} · {nextPost.readTime}
             </div>
-          </button>
+          </Link>
         </div>
       </footer>
     </div>

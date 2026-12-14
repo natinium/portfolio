@@ -7,38 +7,67 @@ export interface SocialVM {
 
 export interface StackGroupVM {
   area: string;
+  description?: string | null;
   items: string[];
+}
+
+export interface PrincipleVM {
+  title: string;
+  detail: string;
+}
+
+export interface ExperienceVM {
+  role: string;
+  company: string;
+  period: string;
+  summary: string;
+}
+
+export interface EducationVM {
+  degree?: string | null;
+  school?: string | null;
+  period?: string | null;
 }
 
 export interface ProfileVM {
   name: string;
   initials: string;
+  avatar: ImageVM | null;
   role: string;
   bio: string;
   email: string;
   location: string;
   availability: string;
-  heroTitlePlain: string;
-  heroTitleAccent: string;
-  heroTitleRest: string;
-  contactHeadline: string;
-  heroCtaLabel: string;
-  workEyebrow: string;
-  workTitle: string;
-  writingEyebrow: string;
-  writingTitle: string;
-  writingSearchPlaceholder: string;
-  capabilitiesEyebrow: string;
-  capabilitiesTitle: string;
-  capabilitiesIntro: string;
-  contactEyebrow: string;
-  footerNote: string;
+  cvUrl: string | null;
   yearsExperience?: string | null;
   appsShipped?: string | null;
   focus?: string | null;
-  craft?: string | null;
+  writingEyebrow: string;
+  writingTitle: string;
+  writingSearchPlaceholder: string;
+  workEyebrow: string;
+  workTitle: string;
+  stackEyebrow: string;
+  stackTitle: string;
+  stackIntro: string;
+  contactEyebrow: string;
+  contactHeadline: string;
+  contactIntro: string;
   socials: SocialVM[];
   stack: StackGroupVM[];
+  principles: PrincipleVM[];
+  experience: ExperienceVM[];
+  education: EducationVM;
+}
+
+export interface CategoryVM {
+  id: string;
+  title: string;
+  slug: string;
+  icon: string;
+  kind: "post" | "project";
+  /** Live count of published items in this category ("All" included). */
+  count: number;
 }
 
 export interface MetricVM {
@@ -79,7 +108,9 @@ export interface ProjectVM {
   number: string;
   title: string;
   subtitle: string;
+  /** Category title resolved from the Categories collection. */
   category: string;
+  categorySlug: string | null;
   year: string;
   role?: string | null;
   timeline?: string | null;
@@ -112,7 +143,9 @@ export interface PostVM {
   slug: string;
   title: string;
   excerpt: string;
-  tag: string;
+  /** Category title resolved from the Categories collection. */
+  category: string;
+  categorySlug: string | null;
   date: string;
   readTime?: string | null;
   coverImage: ImageVM | null;
@@ -123,6 +156,10 @@ export interface PortfolioData {
   profile: ProfileVM;
   projects: ProjectVM[];
   posts: PostVM[];
+  /** Article categories (kind=post) with live counts, "All" first. */
+  articleCategories: CategoryVM[];
+  /** Project categories (kind=project) with live counts, "All" first. */
+  projectCategories: CategoryVM[];
 }
 
 /** Brief shapes passed to the client command palette. */
@@ -137,6 +174,6 @@ export interface ProjectBrief {
 export interface PostBrief {
   slug: string;
   title: string;
-  tag: string;
+  category: string;
   readTime?: string | null;
 }

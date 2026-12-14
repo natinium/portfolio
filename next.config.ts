@@ -4,6 +4,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: false,
   partialPrefetching: false,
+  // Dev-only: the sandbox preview gateway and 127.0.0.1 access hit the dev
+  // server from non-localhost origins; without this, Next 16 blocks the HMR
+  // channel and client-side navigation from those origins.
+  allowedDevOrigins: ["127.0.0.1", "localhost", "*.space-z.ai"],
   images: {
     localPatterns: [
       {

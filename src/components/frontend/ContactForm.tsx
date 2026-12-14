@@ -6,15 +6,18 @@ import { Icon } from "./Icon";
 
 const initialState: ContactFormState = { status: "idle", message: "" };
 
+const fieldClass =
+  "w-full rounded-[10px] border border-black/[0.12] bg-white px-3.5 py-2.5 text-base text-[#111110] transition placeholder-[#878780] focus:border-[#2563EB] focus:outline-none sm:text-sm";
+
 /**
- * Contact form styled to match the hairline / mono architectural design.
- * Submissions land in the `messages` collection via a server action.
+ * Contact form styled to match the three-column shell design. Submissions
+ * land in the `messages` collection via a server action.
  */
 export function ContactForm() {
   const [state, formAction, pending] = useActionState(submitContact, initialState);
 
   return (
-    <form action={formAction} className="space-y-5">
+    <form action={formAction} className="space-y-4">
       {/* Honeypot — invisible to humans */}
       <input
         aria-hidden="true"
@@ -25,44 +28,44 @@ export function ContactForm() {
         type="text"
       />
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <label className="block">
-          <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#878780]">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block space-y-1.5">
+          <span className="block font-mono text-[11px] uppercase tracking-wider text-[#6E6E68]">
             Name
           </span>
           <input
-            className="w-full border-b border-black/[0.15] bg-transparent pb-1.5 font-mono text-sm text-[#111110] placeholder-[#A8A8A2] transition focus:border-[#2563EB] focus:outline-none"
+            className={fieldClass}
             maxLength={120}
             name="name"
-            placeholder="Ada Lovelace"
+            placeholder="Alex Rivera"
             required
             type="text"
           />
         </label>
-        <label className="block">
-          <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#878780]">
+        <label className="block space-y-1.5">
+          <span className="block font-mono text-[11px] uppercase tracking-wider text-[#6E6E68]">
             Email
           </span>
           <input
-            className="w-full border-b border-black/[0.15] bg-transparent pb-1.5 font-mono text-sm text-[#111110] placeholder-[#A8A8A2] transition focus:border-[#2563EB] focus:outline-none"
+            className={fieldClass}
             maxLength={200}
             name="email"
-            placeholder="you@company.com"
+            placeholder="alex@company.com"
             required
             type="email"
           />
         </label>
       </div>
 
-      <label className="block">
-        <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#878780]">
+      <label className="block space-y-1.5">
+        <span className="block font-mono text-[11px] uppercase tracking-wider text-[#6E6E68]">
           Message
         </span>
         <textarea
-          className="w-full resize-none border-b border-black/[0.15] bg-transparent pb-1.5 font-mono text-sm text-[#111110] placeholder-[#A8A8A2] transition focus:border-[#2563EB] focus:outline-none"
+          className={`${fieldClass} resize-none`}
           maxLength={5000}
           name="message"
-          placeholder="Tell me about the build — platforms, constraints, timeline..."
+          placeholder="Tell me briefly about what you're building..."
           required
           rows={4}
         />
@@ -70,14 +73,18 @@ export function ContactForm() {
 
       <div className="flex flex-wrap items-center gap-4">
         <button
-          className="inline-flex items-center gap-2 rounded-[10px] bg-[#111110] px-4 py-2.5 font-mono text-sm text-white transition ease-craft hover:bg-[#2563EB] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-[10px] bg-[#111110] px-5 py-2.5 text-sm font-medium text-white transition ease-craft hover:bg-[#2563EB] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
           disabled={pending}
           type="submit"
         >
           <Icon
             className={pending ? "animate-spin" : ""}
             name={
-              pending ? "circle-notch" : state.status === "success" ? "check" : "paper-plane-tilt"
+              pending
+                ? "circle-notch"
+                : state.status === "success"
+                  ? "check-circle"
+                  : "paper-plane-tilt"
             }
           />
           <span>{pending ? "Sending..." : "Send Message"}</span>

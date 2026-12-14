@@ -8,16 +8,16 @@ import { BottomDockNavbar, type DockNavItem } from "./BottomDockNavbar";
 import { CommandPalette } from "./CommandPalette";
 
 export const NAV_ITEMS: DockNavItem[] = [
-  { id: "overview", label: "Overview", icon: "house" },
-  { id: "work", label: "Work", icon: "stack" },
-  { id: "writing", label: "Writing", icon: "article" },
-  { id: "about", label: "Stack", icon: "cpu" },
+  { id: "home", label: "Writing", icon: "article" },
+  { id: "projects", label: "Projects", icon: "stack" },
+  { id: "stack", label: "Stack", icon: "cpu" },
   { id: "contact", label: "Contact", icon: "envelope" },
 ];
 
 interface SiteChromeProps {
   initials: string;
   email: string;
+  cvUrl: string | null;
   projects: ProjectBrief[];
   posts: PostBrief[];
 }
@@ -25,22 +25,38 @@ interface SiteChromeProps {
 /**
  * Floating bottom dock + ⌘K command palette, shared by every page.
  * Rendered from the root layout (never inside a page wrapper), so the dock
- * stays pinned to the viewport on every route. Scroll-spy runs on the home
- * route; subpages highlight their parent section, derived from the pathname.
+ * stays pinned to the viewport on every route. Active state is derived from
+ * the pathname.
  */
-export function SiteChrome({ initials, email, projects, posts }: SiteChromeProps) {
+export function SiteChrome({ initials, email, cvUrl, projects, posts }: SiteChromeProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const routeView: "home" | "project" | "article" = pathname.startsWith("/projects")
-    ? "project"
-    : pathname.startsWith("/articles")
-      ? "article"
-      : "home";
   const cmdOpen = useUIStore((s) => s.cmdOpen);
   const setCmdOpen = useUIStore((s) => s.setCmdOpen);
   const emailCopied = useUIStore((s) => s.emailCopied);
   const copyEmail = useUIStore((s) => s.copyEmail);
-  const [activeSection, setActiveSection] = useState("overview");
+  const [routeView, setRouteView] = useState<
+    "home" | "projects" | "project" | "article" | "stack" | "contact" | "cv"
+  >("home");
+
+  // Keep the dock highlight in sync with the current route.
+  useEffect(() => {
+    if (pathname === "/projects") {
+      setRouteView("projects");
+    } else if (pathname.startsWith("/projects")) {
+      setRouteView("project");
+    } else if (pathname.startsWith("/articles")) {
+      setRouteView("article");
+    } else if (pathname.startsWith("/stack")) {
+      setRouteView("stack");
+    } else if (pathname.startsWith("/contact")) {
+      setRouteView("contact");
+    } else if (pathname.startsWith("/cv")) {
+      setRouteView("cv");
+    } else {
+      setRouteView("home");
+    }
+  }, [pathname]);
 
   // Global shortcuts: Cmd/Ctrl + K opens Command Palette, Esc closes it
   useEffect(() => {
@@ -58,73 +74,52 @@ export function SiteChrome({ initials, email, projects, posts }: SiteChromeProps
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [setCmdOpen]);
 
-  // Scroll-spy on home view; derive section from route on subpages
-  useEffect(() => {
-    if (routeView === "project") {
-      setActiveSection("work");
-      return;
-    }
-    if (routeView === "article") {
-      setActiveSection("writing");
-      return;
-    }
-    if (pathname !== "/") {
-      return;
-    }
-
-    const sectionIds = NAV_ITEMS.map((item) => item.id);
-
-    const onScroll = () => {
-      const scrollBottom = window.innerHeight + window.scrollY;
-      const docHeight = document.documentElement.scrollHeight;
-      if (docHeight - scrollBottom < 80) {
-        setActiveSection("contact");
-        return;
+  const navigateToPage = (pageId: string) => {
+    if (pageId === "home") {
+      if (pathname === "/") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        router.push("/");
       }
-
-      let current = "overview";
-      const triggerPoint = window.innerHeight * 0.35;
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= triggerPoint) {
-          current = id;
-        }
-      }
-      setActiveSection(current);
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [routeView, pathname]);
-
-  const navigateToHomeSection = (sectionId: string) => {
-    if (routeView !== "home") {
-      router.push(`/#${sectionId}`);
       return;
     }
-    const el = document.getElementById(sectionId);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    const target = `/${pageId}`;
+    if (pathname === target) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      router.push(target);
+    }
+  };
+
+  const openCV = () => {
+    if (cvUrl) {
+      window.open(cvUrl, "_blank", "noopener,noreferrer");
+    } else {
+      router.push("/cv");
+    }
   };
 
   return (
     <>
       <BottomDockNavbar
-        activeSection={activeSection}
+        cvActive={routeView === "cv"}
         emailCopied={emailCopied}
         initials={initials}
         items={NAV_ITEMS}
         onCopyEmail={() => copyEmail(email)}
-        onNavigate={navigateToHomeSection}
+        onNavigate={navigateToPage}
         onOpenCmd={() => setCmdOpen(true)}
+        onOpenCV={openCV}
         routeView={routeView}
       />
       <CommandPalette
+        cvActive={routeView === "cv"}
         email={email}
         items={NAV_ITEMS}
         onClose={() => setCmdOpen(false)}
         onCopyEmail={() => copyEmail(email)}
-        onNavigate={navigateToHomeSection}
+        onNavigate={navigateToPage}
+        onOpenCV={openCV}
         onOpenPost={(slug) => router.push(`/articles/${slug}`)}
         onOpenProject={(slug) => router.push(`/projects/${slug}`)}
         open={cmdOpen}

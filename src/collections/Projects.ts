@@ -1,9 +1,11 @@
 import type { CollectionConfig } from "payload";
 
 /**
- * A portfolio case study. Everything on the home "Work" row and the dedicated
+ * A portfolio case study. Everything on the Projects page and the dedicated
  * /projects/[slug] page is driven from this collection — images come from the
- * Media collection (Cloudflare R2 uploads) so every card shows real screenshots.
+ * Media collection (Cloudflare R2 uploads) so every card shows real
+ * screenshots. Categories are a real relationship to the Categories
+ * collection, so the project tabs are fully admin-managed.
  */
 export const Projects: CollectionConfig = {
   slug: "projects",
@@ -40,11 +42,14 @@ export const Projects: CollectionConfig = {
     { name: "subtitle", type: "text", required: true },
     {
       name: "category",
-      type: "text",
+      type: "relationship",
+      relationTo: "categories",
       required: true,
       admin: {
-        description: "Filter tab label, e.g. Mobile Apps / Full Stack Web / DevTools.",
+        description:
+          "Project tab, e.g. Mobile Apps / Full Stack Web / DevTools — manage the list in the Taxonomy section.",
       },
+      filterOptions: { kind: { equals: "project" } },
     },
     { name: "year", type: "text", required: true },
     { name: "role", type: "text" },

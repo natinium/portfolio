@@ -18,10 +18,54 @@
       opacity: 1;
     }
   }
+
+  /* Gentle bottom-to-top glide used by the index views. These run on inner
+     wrappers that contain no fixed-position children (fixed chrome — dock,
+     palette, progress hairline, zoom lightbox — lives outside the wrapper or
+     is portaled to <body>). */
+  --animate-slideUpGentle: slideUpGentle 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-pageReveal: pageReveal 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-softFade: softFade 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+  @keyframes slideUpGentle {
+    0% {
+      opacity: 0;
+      transform: translateY(18px);
+      filter: blur(2px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+  }
+
+  @keyframes pageReveal {
+    0% {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes softFade {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 
 :root {
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html {
@@ -35,6 +79,14 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .tabular {
@@ -74,6 +126,16 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Printable CV page (/cv) — print/save-as-PDF styling */
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .no-print {
+    display: none !important;
   }
 }
 

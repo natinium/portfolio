@@ -1,10 +1,25 @@
-import { HomeView } from "@/components/frontend/HomeView";
+import { Shell } from "@/components/frontend/Shell";
+import { WritingView } from "@/components/frontend/WritingView";
 import { getPortfolioData } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
-  const { profile, projects, posts } = await getPortfolioData();
+export default async function WritingPage() {
+  const { profile, projects, posts, articleCategories } = await getPortfolioData();
 
-  return <HomeView posts={posts} profile={profile} projects={projects} />;
+  return (
+    <Shell
+      articleCategories={articleCategories}
+      profile={profile}
+      projectsCount={projects.length}
+      stackCount={profile.stack.length}
+    >
+      <WritingView
+        articleCategories={articleCategories}
+        posts={posts}
+        profile={profile}
+        projectsCount={projects.length}
+      />
+    </Shell>
+  );
 }

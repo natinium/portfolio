@@ -3,8 +3,10 @@ import type { CollectionConfig } from "payload";
 /**
  * Technical writeups rendered at /articles/[slug]. The rich body is a
  * blocks field so the admin can compose paragraphs, headings, code,
- * mermaid diagrams, figures, callouts and tables in any order. Card and
- * hero images come from the Media collection (Cloudflare R2 uploads).
+ * mermaid diagrams, figures, callouts and tables in any order. Card images
+ * come from the Media collection (Cloudflare R2 uploads). Categories are a
+ * real relationship to the Categories collection, so the site filters are
+ * fully admin-managed.
  */
 export const Posts: CollectionConfig = {
   slug: "posts",
@@ -28,13 +30,15 @@ export const Posts: CollectionConfig = {
       },
     },
     {
-      name: "tag",
-      type: "text",
+      name: "category",
+      type: "relationship",
+      relationTo: "categories",
       required: true,
       admin: {
         position: "sidebar",
-        description: "Category chip, e.g. Mobile Architecture / Backend & Systems.",
+        description: "Article category — manage the list in the Taxonomy section.",
       },
+      filterOptions: { kind: { equals: "post" } },
     },
     { name: "readTime", type: "text", admin: { position: "sidebar", description: "e.g. 8 min" } },
     { name: "title", type: "text", required: true },

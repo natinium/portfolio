@@ -5,6 +5,7 @@ import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { s3Storage } from "@payloadcms/storage-s3";
 import { buildConfig } from "payload";
 import sharp from "sharp";
+import { Categories } from "./collections/Categories";
 import { Media } from "./collections/Media";
 import { Messages } from "./collections/Messages";
 import { Posts } from "./collections/Posts";
@@ -37,7 +38,7 @@ export default buildConfig({
       title: "Portfolio Admin",
     },
   },
-  collections: [Users, Media, Projects, Posts, Messages],
+  collections: [Users, Media, Categories, Projects, Posts, Messages],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",

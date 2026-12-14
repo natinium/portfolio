@@ -50,3 +50,6 @@ dev.log
 
 # payload local media fallback
 /media
+
+# sandbox artifacts
+/cache/

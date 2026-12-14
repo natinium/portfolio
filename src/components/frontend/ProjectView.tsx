@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ProfileVM, ProjectVM } from "@/lib/types";
 import { useUIStore } from "@/lib/ui-store";
@@ -31,18 +32,18 @@ export function ProjectView({ project, allProjects, profile }: ProjectViewProps)
   const caseStudy = project.caseStudy;
 
   return (
-    <div className="min-h-screen bg-[#F9F9F8] pb-32 text-[#111110] animate-enter">
+    <div className="min-h-screen bg-[#F9F9F8] pb-32 text-[#111110] animate-pageReveal">
       {/* Top Page Breadcrumb Bar */}
-      <header className="sticky top-0 z-30 border-b border-black/[0.08] bg-[#F9F9F8]/90 backdrop-blur-md">
+      <header className="no-print sticky top-0 z-30 border-b border-black/[0.08] bg-[#F9F9F8]/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-5 font-mono text-xs sm:px-8">
           <div className="flex items-center gap-3">
             <button
               className="inline-flex items-center gap-1.5 text-[#575752] transition hover:text-[#111110]"
-              onClick={() => router.push("/#work")}
+              onClick={() => router.push("/projects")}
               type="button"
             >
               <Icon name="arrow-left" />
-              <span>All Work</span>
+              <span>All Projects</span>
             </button>
             <span className="text-neutral-300">/</span>
             <span className="truncate font-medium text-[#111110]">{project.title}</span>
@@ -56,87 +57,89 @@ export function ProjectView({ project, allProjects, profile }: ProjectViewProps)
         </div>
       </header>
 
-      {/* Product Hero */}
-      <section className="mx-auto max-w-5xl border-b border-black/[0.08] px-5 pb-12 pt-12 sm:px-8 sm:pt-16">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="font-mono text-xs font-medium tabular text-[#2563EB]">
-            PROJECT {project.number} / {project.category.toUpperCase()}
-          </div>
-          <div className="flex items-center gap-3 font-mono text-xs">
-            {project.repoUrl && (
-              <a
-                className="inline-flex items-center gap-1.5 rounded-[8px] border border-black/[0.12] bg-white px-3 py-1.5 transition hover:border-black/35"
-                href={project.repoUrl}
-                rel="noreferrer"
-                target={project.repoUrl.startsWith("http") ? "_blank" : undefined}
-              >
-                <Icon name="github-logo" />
-                <span>Source</span>
-              </a>
-            )}
-            {project.liveUrl && (
-              <a
-                className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#111110] px-3 py-1.5 text-white transition hover:bg-[#2563EB]"
-                href={project.liveUrl}
-                rel="noreferrer"
-                target={project.liveUrl.startsWith("http") ? "_blank" : undefined}
-              >
-                <span>Live Demo</span>
-                <Icon name="arrow-up-right" />
-              </a>
-            )}
-          </div>
-        </div>
-
-        <h1 className="text-balance text-3xl font-semibold leading-[1.06] tracking-[-0.03em] sm:text-5xl">
-          {project.title}
-        </h1>
-        <p className="mt-2.5 max-w-2xl text-lg text-pretty text-[#575752] sm:text-xl">
-          {project.subtitle}
-        </p>
-
-        {/* Full-Width Gallery Specimen Plate */}
-        <div className="mt-10 rounded-[24px] bg-[#EFEFEA] p-6 ring-1 ring-inset ring-black/[0.06] sm:p-10">
-          {project.coverImage?.url ? (
-            <PortfolioImage
-              className="w-full rounded-[12px] object-cover"
-              fallbackAlt={project.title}
-              image={project.coverImage}
-            />
-          ) : (
-            <div className="flex aspect-[4/3] w-full items-center justify-center rounded-[12px] bg-[#E7E7E1]">
-              <span className="font-mono text-xs uppercase tracking-widest text-[#878780]">
-                {project.number || "—"}
-              </span>
+      {/* Project Hero */}
+      <section className="border-b border-black/[0.08] px-5 pb-12 pt-12 sm:px-8 sm:pt-16">
+        <div className="mx-auto max-w-5xl">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="font-mono text-xs font-medium tabular text-[#2563EB]">
+              PROJECT {project.number} / {project.category.toUpperCase()}
             </div>
-          )}
-        </div>
+            <div className="no-print flex items-center gap-3 font-mono text-xs">
+              {project.repoUrl && (
+                <a
+                  className="inline-flex items-center gap-1.5 rounded-[8px] border border-black/[0.12] bg-white px-3 py-1.5 transition hover:border-black/35"
+                  href={project.repoUrl}
+                  rel="noreferrer"
+                  target={project.repoUrl.startsWith("http") ? "_blank" : undefined}
+                >
+                  <Icon name="github-logo" />
+                  <span>Source</span>
+                </a>
+              )}
+              {project.liveUrl && (
+                <a
+                  className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#111110] px-3 py-1.5 text-white transition hover:bg-[#2563EB]"
+                  href={project.liveUrl}
+                  rel="noreferrer"
+                  target={project.liveUrl.startsWith("http") ? "_blank" : undefined}
+                >
+                  <span>Live Demo</span>
+                  <Icon name="arrow-up-right" />
+                </a>
+              )}
+            </div>
+          </div>
 
-        {/* Metadata Spec Sheet */}
-        <div className="mt-10 grid grid-cols-2 gap-6 border-t border-black/[0.08] pt-8 font-mono text-xs sm:grid-cols-4">
-          <div>
-            <div className="mb-1 text-[#878780]">Role</div>
-            <div className="font-medium text-[#111110]">{project.role}</div>
+          <h1 className="text-balance text-3xl font-semibold leading-[1.06] tracking-[-0.03em] sm:text-5xl">
+            {project.title}
+          </h1>
+          <p className="mt-2.5 max-w-2xl text-lg text-pretty text-[#575752] sm:text-xl">
+            {project.subtitle}
+          </p>
+
+          {/* Full-Width Gallery Specimen Plate */}
+          <div className="mt-10 rounded-[24px] bg-[#EFEFEA] p-6 ring-1 ring-inset ring-black/[0.06] sm:p-10">
+            {project.coverImage?.url ? (
+              <PortfolioImage
+                className="block w-full rounded-[12px] object-cover"
+                fallbackAlt={project.title}
+                image={project.coverImage}
+              />
+            ) : (
+              <div className="flex aspect-[4/3] w-full items-center justify-center rounded-[12px] bg-[#E7E7E1]">
+                <span className="font-mono text-xs uppercase tracking-widest text-[#878780]">
+                  {project.number || "—"}
+                </span>
+              </div>
+            )}
           </div>
-          <div>
-            <div className="mb-1 text-[#878780]">Timeline</div>
-            <div className="font-medium tabular text-[#111110]">{project.timeline}</div>
-          </div>
-          <div>
-            <div className="mb-1 text-[#878780]">Platform</div>
-            <div className="font-medium text-[#111110]">{project.platform}</div>
-          </div>
-          <div>
-            <div className="mb-1 text-[#878780]">Stack</div>
-            <div className="font-medium text-[#111110]">{project.stack.join(" · ")}</div>
+
+          {/* Metadata Spec Sheet */}
+          <div className="mt-10 grid grid-cols-2 gap-6 border-t border-black/[0.08] pt-8 font-mono text-xs sm:grid-cols-4">
+            <div>
+              <div className="mb-1 text-[#878780]">Role</div>
+              <div className="font-medium text-[#111110]">{project.role}</div>
+            </div>
+            <div>
+              <div className="mb-1 text-[#878780]">Timeline</div>
+              <div className="font-medium tabular text-[#111110]">{project.timeline}</div>
+            </div>
+            <div>
+              <div className="mb-1 text-[#878780]">Platform</div>
+              <div className="font-medium text-[#111110]">{project.platform}</div>
+            </div>
+            <div>
+              <div className="mb-1 text-[#878780]">Stack</div>
+              <div className="font-medium text-[#111110]">{project.stack.join(" · ")}</div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Metrics Strip */}
       {project.metrics.length > 0 && (
-        <section className="mx-auto max-w-5xl border-b border-black/[0.08] px-5 sm:px-8">
-          <div className="grid grid-cols-3 divide-x divide-black/[0.08] py-7">
+        <section className="border-b border-black/[0.08] px-5 sm:px-8">
+          <div className="mx-auto grid max-w-5xl grid-cols-3 divide-x divide-black/[0.08] py-7">
             {project.metrics.map((m, idx) => (
               <div className={idx > 0 ? "pl-5 sm:pl-8" : ""} key={m.label}>
                 <div className="font-mono text-xl font-semibold tabular text-[#111110] sm:text-3xl">
@@ -151,7 +154,7 @@ export function ProjectView({ project, allProjects, profile }: ProjectViewProps)
 
       {/* Sticky Index + Engineering Case Study Deep Dive */}
       <main className="mx-auto grid max-w-5xl gap-12 border-b border-black/[0.08] px-5 py-14 sm:px-8 lg:grid-cols-12">
-        <aside className="lg:col-span-3">
+        <aside className="no-print lg:col-span-3">
           <div className="space-y-5 lg:sticky lg:top-24">
             <div className="font-mono text-[11px] uppercase tracking-wider text-[#878780]">
               On this page
@@ -190,7 +193,7 @@ export function ProjectView({ project, allProjects, profile }: ProjectViewProps)
                   onClick={() => scrollToSub("proj-outcome")}
                   type="button"
                 >
-                  04. Highlights & Impact
+                  04. Highlights &amp; Impact
                 </button>
               </li>
             </ul>
@@ -225,7 +228,7 @@ export function ProjectView({ project, allProjects, profile }: ProjectViewProps)
                 02 / SYSTEM ARCHITECTURE
               </div>
               <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[#111110]">
-                Data flow & resilience boundaries
+                Data flow &amp; resilience boundaries
               </h2>
               <p>{caseStudy.architecture}</p>
               {caseStudy.mermaid && (
@@ -266,7 +269,7 @@ export function ProjectView({ project, allProjects, profile }: ProjectViewProps)
             <section className="scroll-mt-24 space-y-5" id="proj-outcome">
               <div className="font-mono text-xs font-medium text-[#2563EB]">04 / OUTCOME</div>
               <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[#111110]">
-                Key highlights & production impact
+                Key highlights &amp; production impact
               </h2>
               {caseStudy.highlights.length > 0 && (
                 <ul className="space-y-2.5">
@@ -289,31 +292,29 @@ export function ProjectView({ project, allProjects, profile }: ProjectViewProps)
       </main>
 
       {/* Next / Previous Project Footer Switcher */}
-      <footer className="mx-auto max-w-5xl px-5 pt-10 sm:px-8">
+      <footer className="no-print mx-auto max-w-5xl px-5 pt-10 sm:px-8">
         <div className="grid gap-4 sm:grid-cols-2">
-          <button
-            className="group rounded-[16px] border border-black/[0.08] bg-white p-5 text-left transition hover:border-[#2563EB]"
-            onClick={() => router.push(`/projects/${prevProject.slug}`)}
-            type="button"
+          <Link
+            className="group block rounded-[16px] border border-black/[0.08] bg-white p-5 text-left transition hover:border-[#2563EB]"
+            href={`/projects/${prevProject.slug}`}
           >
             <div className="mb-1 font-mono text-[11px] text-[#878780]">← Previous Case Study</div>
             <div className="text-lg font-semibold text-[#111110] transition group-hover:text-[#2563EB]">
               {prevProject.title}
             </div>
             <div className="mt-0.5 text-xs text-[#575752]">{prevProject.subtitle}</div>
-          </button>
+          </Link>
 
-          <button
-            className="group rounded-[16px] border border-black/[0.08] bg-white p-5 text-right transition hover:border-[#2563EB]"
-            onClick={() => router.push(`/projects/${nextProject.slug}`)}
-            type="button"
+          <Link
+            className="group block rounded-[16px] border border-black/[0.08] bg-white p-5 text-right transition hover:border-[#2563EB]"
+            href={`/projects/${nextProject.slug}`}
           >
             <div className="mb-1 font-mono text-[11px] text-[#878780]">Next Case Study →</div>
             <div className="text-lg font-semibold text-[#111110] transition group-hover:text-[#2563EB]">
               {nextProject.title}
             </div>
             <div className="mt-0.5 text-xs text-[#575752]">{nextProject.subtitle}</div>
-          </button>
+          </Link>
         </div>
       </footer>
     </div>

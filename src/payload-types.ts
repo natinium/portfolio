@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    categories: Category;
     projects: Project;
     posts: Post;
     messages: Message;
@@ -81,6 +82,7 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     messages: MessagesSelect<false> | MessagesSelect<true>;
@@ -174,6 +176,54 @@ export interface Media {
   focalY?: number | null;
 }
 /**
+ * Categories for articles and projects. Add one here and it appears instantly in the site filters.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  /**
+   * Display label, e.g. Mobile Architecture.
+   */
+  title: string;
+  /**
+   * Stable id used by the category filter links, e.g. mobile-architecture.
+   */
+  slug: string;
+  /**
+   * Article categories power the Writing filters; project categories power the Projects tabs.
+   */
+  kind: 'post' | 'project';
+  /**
+   * Phosphor icon shown next to the category name.
+   */
+  icon?:
+    | (
+        | 'article'
+        | 'stack'
+        | 'device-mobile'
+        | 'database'
+        | 'lightning'
+        | 'terminal-window'
+        | 'globe'
+        | 'cpu'
+        | 'code'
+        | 'rocket-launch'
+        | 'shield-check'
+        | 'puzzle-piece'
+        | 'brush'
+        | 'chart-line-up'
+      )
+    | null;
+  /**
+   * Optional. Shown as helper text in the admin only.
+   */
+  description?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects".
  */
@@ -190,9 +240,9 @@ export interface Project {
   title: string;
   subtitle: string;
   /**
-   * Filter tab label, e.g. Mobile Apps / Full Stack Web / DevTools.
+   * Project tab, e.g. Mobile Apps / Full Stack Web / DevTools — manage the list in the Taxonomy section.
    */
-  category: string;
+  category: number | Category;
   year: string;
   role?: string | null;
   timeline?: string | null;
@@ -269,9 +319,9 @@ export interface Post {
    */
   slug: string;
   /**
-   * Category chip, e.g. Mobile Architecture / Backend & Systems.
+   * Article category — manage the list in the Taxonomy section.
    */
-  tag: string;
+  category: number | Category;
   /**
    * e.g. 8 min
    */
@@ -401,6 +451,10 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
+        relationTo: 'categories';
+        value: number | Category;
+      } | null)
+    | ({
         relationTo: 'projects';
         value: number | Project;
       } | null)
@@ -498,6 +552,19 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  kind?: T;
+  icon?: T;
+  description?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects_select".
  */
 export interface ProjectsSelect<T extends boolean = true> {
@@ -559,7 +626,7 @@ export interface ProjectsSelect<T extends boolean = true> {
  */
 export interface PostsSelect<T extends boolean = true> {
   slug?: T;
-  tag?: T;
+  category?: T;
   readTime?: T;
   title?: T;
   excerpt?: T;
@@ -685,7 +752,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * Identity, hero copy, availability and skill groups rendered on the home page.
+ * Identity, sidebar profile, stack, principles, experience, education and contact copy rendered across the site.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
@@ -694,79 +761,31 @@ export interface SiteSetting {
   id: number;
   name: string;
   /**
-   * Shown in the home-dock avatar and article author chip.
+   * Shown in the dock avatar, sidebar fallback portrait and article author chip.
    */
   initials: string;
   /**
-   * e.g. Full Stack & Mobile Engineer
+   * Portrait shown in the left sidebar and on article pages. Upload a square photo to Media first — leave empty to use the initials fallback tile.
+   */
+  avatar?: (number | null) | Media;
+  /**
+   * e.g. Full Stack & Mobile App Developer
    */
   role: string;
   /**
-   * Hero paragraph under the headline.
+   * Sidebar bio paragraph. Also used as the CV summary.
    */
   bio: string;
   email: string;
   location: string;
   /**
-   * Green status pill in the masthead, e.g. Available Q1/Q2.
+   * Green status pill, e.g. Available Q1/Q2.
    */
   availability: string;
   /**
-   * First, dark part of the H1, e.g. Engineering resilient
+   * Optional direct link to a hosted PDF CV. When set, the dock CV button opens this URL instead of the built-in printable /cv page.
    */
-  heroTitlePlain: string;
-  /**
-   * Grey accent part, e.g. full-stack systems
-   */
-  heroTitleAccent: string;
-  /**
-   * Trailing dark part, e.g. and fluid mobile software.
-   */
-  heroTitleRest: string;
-  /**
-   * Primary button under the hero bio.
-   */
-  heroCtaLabel?: string | null;
-  /**
-   * Mono eyebrow above the work section title.
-   */
-  workEyebrow?: string | null;
-  /**
-   * Title of the work section.
-   */
-  workTitle?: string | null;
-  /**
-   * Mono eyebrow above the writing section title.
-   */
-  writingEyebrow?: string | null;
-  /**
-   * Title of the writing section.
-   */
-  writingTitle?: string | null;
-  /**
-   * Placeholder of the article search input.
-   */
-  writingSearchPlaceholder?: string | null;
-  /**
-   * Mono eyebrow above the capabilities title.
-   */
-  capabilitiesEyebrow?: string | null;
-  /**
-   * Title of the capabilities section.
-   */
-  capabilitiesTitle?: string | null;
-  /**
-   * Short paragraph next to the capabilities title.
-   */
-  capabilitiesIntro?: string | null;
-  /**
-   * Mono eyebrow above the contact headline.
-   */
-  contactEyebrow?: string | null;
-  /**
-   * Small note in the footer next to the location.
-   */
-  footerNote?: string | null;
+  cvUrl?: string | null;
   /**
    * e.g. 6+ yrs
    */
@@ -775,12 +794,54 @@ export interface SiteSetting {
    * e.g. 14 shipped
    */
   appsShipped?: string | null;
-  focus?: string | null;
-  craft?: string | null;
   /**
-   * Large closing headline above the contact form.
+   * Sidebar Focus row, e.g. iOS / Android & Distributed APIs.
+   */
+  focus?: string | null;
+  /**
+   * Mono eyebrow above the Writing page title.
+   */
+  writingEyebrow?: string | null;
+  /**
+   * Title of the Writing page.
+   */
+  writingTitle?: string | null;
+  /**
+   * Placeholder of the article search input.
+   */
+  writingSearchPlaceholder?: string | null;
+  /**
+   * Mono eyebrow above the Projects page title.
+   */
+  workEyebrow?: string | null;
+  /**
+   * Title of the Projects page.
+   */
+  workTitle?: string | null;
+  /**
+   * Mono eyebrow above the Stack page title.
+   */
+  stackEyebrow?: string | null;
+  /**
+   * Title of the Stack page.
+   */
+  stackTitle?: string | null;
+  /**
+   * Paragraph under the Stack page title.
+   */
+  stackIntro?: string | null;
+  /**
+   * Mono eyebrow above the Contact headline.
+   */
+  contactEyebrow?: string | null;
+  /**
+   * Large headline on the Contact page.
    */
   contactHeadline: string;
+  /**
+   * Paragraph under the contact headline, e.g. what kind of work to reach out about.
+   */
+  contactIntro?: string | null;
   socials?:
     | {
         label: string;
@@ -794,15 +855,55 @@ export interface SiteSetting {
       }[]
     | null;
   /**
-   * Three columns in the Capabilities section.
+   * Rendered on the Stack page and summarized on the CV.
    */
   stack?:
     | {
         area: string;
+        /**
+         * One line about what this group covers.
+         */
+        description?: string | null;
         items: string[];
         id?: string | null;
       }[]
     | null;
+  /**
+   * Guiding principles listed under the Stack page.
+   */
+  principles?:
+    | {
+        title: string;
+        detail: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Rendered on the printable CV page, most recent first.
+   */
+  experience?:
+    | {
+        role: string;
+        company: string;
+        /**
+         * e.g. 2024 — Present
+         */
+        period: string;
+        summary: string;
+        id?: string | null;
+      }[]
+    | null;
+  education?: {
+    /**
+     * e.g. B.Sc. in Software Engineering
+     */
+    degree?: string | null;
+    school?: string | null;
+    /**
+     * e.g. 2016 — 2020
+     */
+    period?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -813,30 +914,27 @@ export interface SiteSetting {
 export interface SiteSettingsSelect<T extends boolean = true> {
   name?: T;
   initials?: T;
+  avatar?: T;
   role?: T;
   bio?: T;
   email?: T;
   location?: T;
   availability?: T;
-  heroTitlePlain?: T;
-  heroTitleAccent?: T;
-  heroTitleRest?: T;
-  heroCtaLabel?: T;
-  workEyebrow?: T;
-  workTitle?: T;
-  writingEyebrow?: T;
-  writingTitle?: T;
-  writingSearchPlaceholder?: T;
-  capabilitiesEyebrow?: T;
-  capabilitiesTitle?: T;
-  capabilitiesIntro?: T;
-  contactEyebrow?: T;
-  footerNote?: T;
+  cvUrl?: T;
   yearsExperience?: T;
   appsShipped?: T;
   focus?: T;
-  craft?: T;
+  writingEyebrow?: T;
+  writingTitle?: T;
+  writingSearchPlaceholder?: T;
+  workEyebrow?: T;
+  workTitle?: T;
+  stackEyebrow?: T;
+  stackTitle?: T;
+  stackIntro?: T;
+  contactEyebrow?: T;
   contactHeadline?: T;
+  contactIntro?: T;
   socials?:
     | T
     | {
@@ -850,8 +948,32 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | T
     | {
         area?: T;
+        description?: T;
         items?: T;
         id?: T;
+      };
+  principles?:
+    | T
+    | {
+        title?: T;
+        detail?: T;
+        id?: T;
+      };
+  experience?:
+    | T
+    | {
+        role?: T;
+        company?: T;
+        period?: T;
+        summary?: T;
+        id?: T;
+      };
+  education?:
+    | T
+    | {
+        degree?: T;
+        school?: T;
+        period?: T;
       };
   updatedAt?: T;
   createdAt?: T;

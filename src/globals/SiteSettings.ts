@@ -1,15 +1,16 @@
 import type { GlobalConfig } from "payload";
 
 /**
- * Single global holding everything shown in the masthead, hero, contact
- * band and footer of the portfolio — all editable from the admin sidebar.
+ * Single global holding everything shown across the portfolio shell, views,
+ * CV page and contact — all editable from the admin sidebar.
  */
 export const SiteSettings: GlobalConfig = {
   slug: "site-settings",
   label: "Profile & Site",
   admin: {
     group: "Content",
-    description: "Identity, hero copy, availability and skill groups rendered on the home page.",
+    description:
+      "Identity, sidebar profile, stack, principles, experience, education and contact copy rendered across the site.",
   },
   access: {
     read: () => true,
@@ -27,19 +28,31 @@ export const SiteSettings: GlobalConfig = {
               type: "text",
               required: true,
               maxLength: 3,
-              admin: { description: "Shown in the home-dock avatar and article author chip." },
+              admin: {
+                description:
+                  "Shown in the dock avatar, sidebar fallback portrait and article author chip.",
+              },
+            },
+            {
+              name: "avatar",
+              type: "upload",
+              relationTo: "media",
+              admin: {
+                description:
+                  "Portrait shown in the left sidebar and on article pages. Upload a square photo to Media first — leave empty to use the initials fallback tile.",
+              },
             },
             {
               name: "role",
               type: "text",
               required: true,
-              admin: { description: "e.g. Full Stack & Mobile Engineer" },
+              admin: { description: "e.g. Full Stack & Mobile App Developer" },
             },
             {
               name: "bio",
               type: "textarea",
               required: true,
-              admin: { description: "Hero paragraph under the headline." },
+              admin: { description: "Sidebar bio paragraph. Also used as the CV summary." },
             },
             { name: "email", type: "email", required: true },
             { name: "location", type: "text", required: true, defaultValue: "Remote · GMT+3" },
@@ -47,102 +60,15 @@ export const SiteSettings: GlobalConfig = {
               name: "availability",
               type: "text",
               required: true,
-              admin: { description: "Green status pill in the masthead, e.g. Available Q1/Q2." },
+              admin: { description: "Green status pill, e.g. Available Q1/Q2." },
             },
-          ],
-        },
-        {
-          label: "Hero Headline",
-          fields: [
             {
-              name: "heroTitlePlain",
+              name: "cvUrl",
               type: "text",
-              required: true,
-              admin: { description: "First, dark part of the H1, e.g. Engineering resilient" },
-            },
-            {
-              name: "heroTitleAccent",
-              type: "text",
-              required: true,
-              admin: { description: "Grey accent part, e.g. full-stack systems" },
-            },
-            {
-              name: "heroTitleRest",
-              type: "text",
-              required: true,
-              admin: { description: "Trailing dark part, e.g. and fluid mobile software." },
-            },
-          ],
-        },
-        {
-          label: "Sections",
-          fields: [
-            {
-              name: "heroCtaLabel",
-              type: "text",
-              defaultValue: "Selected Case Studies",
-              admin: { description: "Primary button under the hero bio." },
-            },
-            {
-              name: "workEyebrow",
-              type: "text",
-              defaultValue: "01 — Selected Work",
-              admin: { description: "Mono eyebrow above the work section title." },
-            },
-            {
-              name: "workTitle",
-              type: "text",
-              defaultValue: "Projects & Case Studies",
-              admin: { description: "Title of the work section." },
-            },
-            {
-              name: "writingEyebrow",
-              type: "text",
-              defaultValue: "02 — Engineering Journal",
-              admin: { description: "Mono eyebrow above the writing section title." },
-            },
-            {
-              name: "writingTitle",
-              type: "text",
-              defaultValue: "Technical Writeups",
-              admin: { description: "Title of the writing section." },
-            },
-            {
-              name: "writingSearchPlaceholder",
-              type: "text",
-              defaultValue: "Filter articles...",
-              admin: { description: "Placeholder of the article search input." },
-            },
-            {
-              name: "capabilitiesEyebrow",
-              type: "text",
-              defaultValue: "03 — Toolkit",
-              admin: { description: "Mono eyebrow above the capabilities title." },
-            },
-            {
-              name: "capabilitiesTitle",
-              type: "text",
-              defaultValue: "Capabilities",
-              admin: { description: "Title of the capabilities section." },
-            },
-            {
-              name: "capabilitiesIntro",
-              type: "textarea",
-              defaultValue:
-                "Core technologies I use to take web and mobile software from architecture to store release.",
-              admin: { description: "Short paragraph next to the capabilities title." },
-            },
-            {
-              name: "contactEyebrow",
-              type: "text",
-              defaultValue: "04 — Contact",
-              admin: { description: "Mono eyebrow above the contact headline." },
-            },
-            {
-              name: "footerNote",
-              type: "text",
-              defaultValue: "Press ⌘K to quick-jump",
-              admin: { description: "Small note in the footer next to the location." },
+              admin: {
+                description:
+                  "Optional direct link to a hosted PDF CV. When set, the dock CV button opens this URL instead of the built-in printable /cv page.",
+              },
             },
           ],
         },
@@ -151,8 +77,71 @@ export const SiteSettings: GlobalConfig = {
           fields: [
             { name: "yearsExperience", type: "text", admin: { description: "e.g. 6+ yrs" } },
             { name: "appsShipped", type: "text", admin: { description: "e.g. 14 shipped" } },
-            { name: "focus", type: "text" },
-            { name: "craft", type: "text" },
+            {
+              name: "focus",
+              type: "text",
+              admin: { description: "Sidebar Focus row, e.g. iOS / Android & Distributed APIs." },
+            },
+          ],
+        },
+        {
+          label: "View Headings",
+          fields: [
+            {
+              name: "writingEyebrow",
+              type: "text",
+              defaultValue: "Engineering Journal",
+              admin: { description: "Mono eyebrow above the Writing page title." },
+            },
+            {
+              name: "writingTitle",
+              type: "text",
+              defaultValue: "Technical Writeups",
+              admin: { description: "Title of the Writing page." },
+            },
+            {
+              name: "writingSearchPlaceholder",
+              type: "text",
+              defaultValue: "Search writeups...",
+              admin: { description: "Placeholder of the article search input." },
+            },
+            {
+              name: "workEyebrow",
+              type: "text",
+              defaultValue: "Selected Work",
+              admin: { description: "Mono eyebrow above the Projects page title." },
+            },
+            {
+              name: "workTitle",
+              type: "text",
+              defaultValue: "Projects & Showcases",
+              admin: { description: "Title of the Projects page." },
+            },
+            {
+              name: "stackEyebrow",
+              type: "text",
+              defaultValue: "Toolkit & Craft",
+              admin: { description: "Mono eyebrow above the Stack page title." },
+            },
+            {
+              name: "stackTitle",
+              type: "text",
+              defaultValue: "Engineering Stack",
+              admin: { description: "Title of the Stack page." },
+            },
+            {
+              name: "stackIntro",
+              type: "textarea",
+              defaultValue:
+                "Technologies and architectural defaults I rely on to take mobile and web products from zero to production.",
+              admin: { description: "Paragraph under the Stack page title." },
+            },
+            {
+              name: "contactEyebrow",
+              type: "text",
+              defaultValue: "Get in Touch",
+              admin: { description: "Mono eyebrow above the Contact headline." },
+            },
           ],
         },
         {
@@ -162,7 +151,15 @@ export const SiteSettings: GlobalConfig = {
               name: "contactHeadline",
               type: "textarea",
               required: true,
-              admin: { description: "Large closing headline above the contact form." },
+              admin: { description: "Large headline on the Contact page." },
+            },
+            {
+              name: "contactIntro",
+              type: "textarea",
+              admin: {
+                description:
+                  "Paragraph under the contact headline, e.g. what kind of work to reach out about.",
+              },
             },
             {
               name: "socials",
@@ -184,16 +181,66 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
-          label: "Skill Groups",
+          label: "Stack & Principles",
           fields: [
             {
               name: "stack",
               type: "array",
               labels: { singular: "Group", plural: "Groups" },
-              admin: { description: "Three columns in the Capabilities section." },
+              admin: { description: "Rendered on the Stack page and summarized on the CV." },
               fields: [
                 { name: "area", type: "text", required: true },
+                {
+                  name: "description",
+                  type: "textarea",
+                  admin: { description: "One line about what this group covers." },
+                },
                 { name: "items", type: "text", hasMany: true, required: true },
+              ],
+            },
+            {
+              name: "principles",
+              type: "array",
+              labels: { singular: "Principle", plural: "Principles" },
+              admin: { description: "Guiding principles listed under the Stack page." },
+              fields: [
+                { name: "title", type: "text", required: true },
+                { name: "detail", type: "textarea", required: true },
+              ],
+            },
+          ],
+        },
+        {
+          label: "Experience & Education",
+          fields: [
+            {
+              name: "experience",
+              type: "array",
+              labels: { singular: "Role", plural: "Roles" },
+              admin: { description: "Rendered on the printable CV page, most recent first." },
+              fields: [
+                { name: "role", type: "text", required: true },
+                { name: "company", type: "text", required: true },
+                {
+                  name: "period",
+                  type: "text",
+                  required: true,
+                  admin: { description: "e.g. 2024 — Present" },
+                },
+                { name: "summary", type: "textarea", required: true },
+              ],
+            },
+            {
+              name: "education",
+              type: "group",
+              fields: [
+                {
+                  name: "degree",
+                  type: "text",
+                  admin: { description: "e.g. B.Sc. in Software Engineering" },
+                },
+                { name: "school", type: "text" },
+                { name: "period", type: "text", admin: { description: "e.g. 2016 — 2020" } },
               ],
             },
           ],
