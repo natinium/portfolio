@@ -2,20 +2,18 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import type { PostBlockVM, PostBrief, PostVM, ProfileVM, ProjectBrief } from "@/lib/types";
+import type { PostBlockVM, PostVM, ProfileVM } from "@/lib/types";
 import { ArticleFigure } from "./ArticleFigure";
 import { CodeBlock } from "./CodeBlock";
 import { Icon } from "./Icon";
 import { InlineRichText } from "./InlineRichText";
 import { MermaidDiagram } from "./MermaidDiagram";
-import { SiteChrome } from "./SiteChrome";
+import { PortfolioImage } from "./PortfolioImage";
 
 interface ArticleViewProps {
   post: PostVM;
   allPosts: PostVM[];
   profile: ProfileVM;
-  projectBriefs: ProjectBrief[];
-  postBriefs: PostBrief[];
 }
 
 function formatDate(iso: string) {
@@ -30,13 +28,7 @@ function formatDate(iso: string) {
   }
 }
 
-export function ArticleView({
-  post,
-  allPosts,
-  profile,
-  projectBriefs,
-  postBriefs,
-}: ArticleViewProps) {
+export function ArticleView({ post, allPosts, profile }: ArticleViewProps) {
   const router = useRouter();
   const [progress, setProgress] = useState(0);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -99,13 +91,7 @@ export function ArticleView({
         return <MermaidDiagram caption={block.caption} code={block.code} key={idx} />;
       case "figure":
         return (
-          <ArticleFigure
-            alt={block.alt}
-            caption={block.caption}
-            image={block.image}
-            key={idx}
-            preset={block.preset}
-          />
+          <ArticleFigure alt={block.alt} caption={block.caption} image={block.image} key={idx} />
         );
       case "callout":
         return (
@@ -227,6 +213,16 @@ export function ArticleView({
           </div>
           <div className="hidden tabular text-[#878780] sm:block">{Math.round(progress)}% read</div>
         </div>
+
+        {post.coverImage?.url && (
+          <div className="mt-10 rounded-[24px] bg-[#EFEFEA] p-4 ring-1 ring-inset ring-black/[0.06] sm:p-6">
+            <PortfolioImage
+              className="w-full rounded-[12px] object-cover"
+              fallbackAlt={post.title}
+              image={post.coverImage}
+            />
+          </div>
+        )}
       </section>
 
       {/* Article Body + Sticky Table of Contents */}
@@ -296,14 +292,6 @@ export function ArticleView({
           </button>
         </div>
       </footer>
-
-      <SiteChrome
-        email={profile.email}
-        initials={profile.initials}
-        posts={postBriefs}
-        projects={projectBriefs}
-        routeView="article"
-      />
     </div>
   );
 }

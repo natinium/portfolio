@@ -2,23 +2,19 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import type { PostBrief, PostVM, ProfileVM, ProjectBrief, ProjectVM } from "@/lib/types";
+import type { PostVM, ProfileVM, ProjectVM } from "@/lib/types";
 import { useUIStore } from "@/lib/ui-store";
 import { ContactForm } from "./ContactForm";
 import { Icon } from "./Icon";
 import { PortfolioImage } from "./PortfolioImage";
-import { ProjectMockup } from "./ProjectMockup";
-import { SiteChrome } from "./SiteChrome";
 
 interface HomeViewProps {
   profile: ProfileVM;
   projects: ProjectVM[];
   posts: PostVM[];
-  projectBriefs: ProjectBrief[];
-  postBriefs: PostBrief[];
 }
 
-export function HomeView({ profile, projects, posts, projectBriefs, postBriefs }: HomeViewProps) {
+export function HomeView({ profile, projects, posts }: HomeViewProps) {
   const [projectCategory, setProjectCategory] = useState("All");
   const [blogTag, setBlogTag] = useState("All");
   const [blogQuery, setBlogQuery] = useState("");
@@ -113,7 +109,7 @@ export function HomeView({ profile, projects, posts, projectBriefs, postBriefs }
                 className="inline-flex items-center gap-2 rounded-[10px] bg-[#111110] px-4 py-2.5 text-sm font-medium text-white transition ease-craft hover:bg-[#2563EB] active:scale-[0.98]"
                 href="#work"
               >
-                <span>Selected Case Studies</span>
+                <span>{profile.heroCtaLabel}</span>
                 <Icon className="text-sm" name="arrow-right" />
               </a>
 
@@ -160,10 +156,10 @@ export function HomeView({ profile, projects, posts, projectBriefs, postBriefs }
         <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="mb-1.5 font-mono text-[11px] uppercase tracking-wider text-[#6E6E68]">
-              01 — Selected Work
+              {profile.workEyebrow}
             </div>
             <h2 className="text-2xl font-semibold tracking-[-0.025em] text-[#111110] sm:text-3xl">
-              Projects & Case Studies
+              {profile.workTitle}
             </h2>
           </div>
 
@@ -207,7 +203,11 @@ export function HomeView({ profile, projects, posts, projectBriefs, postBriefs }
                     image={project.coverImage}
                   />
                 ) : (
-                  <ProjectMockup type={project.mockupType} />
+                  <div className="flex aspect-[4/3] w-full items-center justify-center rounded-[12px] bg-[#E7E7E1]">
+                    <span className="font-mono text-xs uppercase tracking-widest text-[#878780]">
+                      {project.number || "—"}
+                    </span>
+                  </div>
                 )}
               </div>
 
@@ -266,6 +266,17 @@ export function HomeView({ profile, projects, posts, projectBriefs, postBriefs }
               </div>
             </article>
           ))}
+
+          {filteredProjects.length === 0 && (
+            <div className="rounded-[16px] border border-dashed border-black/[0.14] bg-white/60 py-14 text-center">
+              <div className="font-mono text-xs uppercase tracking-wider text-[#878780]">
+                No case studies published yet
+              </div>
+              <div className="mt-2 text-sm text-[#6E6E68]">
+                New work is being prepared — check back soon.
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -277,10 +288,10 @@ export function HomeView({ profile, projects, posts, projectBriefs, postBriefs }
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <div className="mb-1.5 font-mono text-[11px] uppercase tracking-wider text-[#6E6E68]">
-              02 — Engineering Journal
+              {profile.writingEyebrow}
             </div>
             <h2 className="text-2xl font-semibold tracking-[-0.025em] text-[#111110] sm:text-3xl">
-              Technical Writeups
+              {profile.writingTitle}
             </h2>
           </div>
 
@@ -292,7 +303,7 @@ export function HomeView({ profile, projects, posts, projectBriefs, postBriefs }
             <input
               className="w-full border-b border-black/[0.15] bg-transparent py-1.5 pl-6 pr-6 font-mono text-base text-[#111110] transition placeholder-[#878780] focus:border-[#2563EB] focus:outline-none sm:text-xs"
               onChange={(e) => setBlogQuery(e.target.value)}
-              placeholder="Filter articles..."
+              placeholder={profile.writingSearchPlaceholder}
               type="text"
               value={blogQuery}
             />
@@ -333,7 +344,7 @@ export function HomeView({ profile, projects, posts, projectBriefs, postBriefs }
         <div className="group/list divide-y divide-black/[0.08] border-b border-black/[0.08]">
           {filteredPosts.map((post) => (
             <article
-              className="group/row grid cursor-pointer grid-cols-1 items-baseline gap-2 py-5 transition-opacity duration-200 ease-craft group-hover/list:opacity-45 hover:!opacity-100 sm:grid-cols-12 sm:gap-6"
+              className="group/row grid cursor-pointer grid-cols-1 items-start gap-2 py-5 transition-opacity duration-200 ease-craft group-hover/list:opacity-45 hover:!opacity-100 sm:grid-cols-12 sm:items-center sm:gap-6"
               key={post.slug}
             >
               <div className="flex gap-2.5 font-mono text-xs tabular text-[#878780] sm:col-span-3 sm:flex-col sm:gap-1">
@@ -349,7 +360,23 @@ export function HomeView({ profile, projects, posts, projectBriefs, postBriefs }
                 <span className="text-[#2563EB]">{post.tag}</span>
               </div>
 
-              <div className="space-y-1 sm:col-span-7">
+              <div className="w-full max-w-[180px] sm:col-span-2">
+                <div className="aspect-[4/3] w-full overflow-hidden rounded-[10px] bg-[#EFEFEA] ring-1 ring-inset ring-black/[0.06]">
+                  {post.coverImage?.url ? (
+                    <PortfolioImage
+                      className="h-full w-full object-cover transition duration-300 ease-craft group-hover/row:scale-[1.03]"
+                      fallbackAlt={post.title}
+                      image={post.coverImage}
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center">
+                      <Icon className="text-xl text-[#B3B3AC]" name="article" />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-1 sm:col-span-5">
                 <h3 className="text-lg font-medium tracking-[-0.015em] text-[#111110] transition group-hover/row:text-[#2563EB]">
                   <Link href={`/articles/${post.slug}`}>{post.title}</Link>
                 </h3>
@@ -366,7 +393,13 @@ export function HomeView({ profile, projects, posts, projectBriefs, postBriefs }
             </article>
           ))}
 
-          {filteredPosts.length === 0 && (
+          {posts.length === 0 && (
+            <div className="py-10 text-center font-mono text-xs text-[#878780]">
+              No writeups published yet — new articles are on the way.
+            </div>
+          )}
+
+          {posts.length > 0 && filteredPosts.length === 0 && (
             <div className="py-10 text-center font-mono text-xs text-[#878780]">
               No writeups match “{blogQuery}”.
             </div>
@@ -382,14 +415,13 @@ export function HomeView({ profile, projects, posts, projectBriefs, postBriefs }
         <div className="grid gap-10 md:grid-cols-12">
           <div className="space-y-2 md:col-span-4">
             <div className="font-mono text-[11px] uppercase tracking-wider text-[#6E6E68]">
-              03 — Toolkit
+              {profile.capabilitiesEyebrow}
             </div>
             <h2 className="text-2xl font-semibold tracking-[-0.025em] text-[#111110] sm:text-3xl">
-              Capabilities
+              {profile.capabilitiesTitle}
             </h2>
             <p className="pt-1 text-pretty text-sm leading-relaxed text-[#575752]">
-              Core technologies I use to take web and mobile software from architecture to store
-              release.
+              {profile.capabilitiesIntro}
             </p>
           </div>
 
@@ -418,7 +450,7 @@ export function HomeView({ profile, projects, posts, projectBriefs, postBriefs }
         <div className="grid items-end gap-8 border-b border-black/[0.08] pb-12 md:grid-cols-12">
           <div className="space-y-3 md:col-span-7">
             <div className="font-mono text-[11px] uppercase tracking-wider text-[#6E6E68]">
-              04 — Contact
+              {profile.contactEyebrow}
             </div>
             <h2 className="text-balance text-3xl font-medium leading-tight tracking-[-0.03em] sm:text-4xl">
               {profile.contactHeadline}
@@ -463,18 +495,11 @@ export function HomeView({ profile, projects, posts, projectBriefs, postBriefs }
           <span>
             © {new Date().getFullYear()} {profile.name}
           </span>
-          <span>Press ⌘K to quick-jump · {profile.location}</span>
+          <span>
+            {profile.footerNote} · {profile.location}
+          </span>
         </div>
       </footer>
-
-      {/* Context-aware floating dock + command palette */}
-      <SiteChrome
-        email={profile.email}
-        initials={profile.initials}
-        posts={postBriefs}
-        projects={projectBriefs}
-        routeView="home"
-      />
     </div>
   );
 }

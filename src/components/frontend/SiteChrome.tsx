@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { PostBrief, ProjectBrief } from "@/lib/types";
 import { useUIStore } from "@/lib/ui-store";
@@ -20,15 +20,22 @@ interface SiteChromeProps {
   email: string;
   projects: ProjectBrief[];
   posts: PostBrief[];
-  routeView: "home" | "project" | "article";
 }
 
 /**
  * Floating bottom dock + ⌘K command palette, shared by every page.
- * Scroll-spy runs on the home route; subpages highlight their parent section.
+ * Rendered from the root layout (never inside a page wrapper), so the dock
+ * stays pinned to the viewport on every route. Scroll-spy runs on the home
+ * route; subpages highlight their parent section, derived from the pathname.
  */
-export function SiteChrome({ initials, email, projects, posts, routeView }: SiteChromeProps) {
+export function SiteChrome({ initials, email, projects, posts }: SiteChromeProps) {
   const router = useRouter();
+  const pathname = usePathname();
+  const routeView: "home" | "project" | "article" = pathname.startsWith("/projects")
+    ? "project"
+    : pathname.startsWith("/articles")
+      ? "article"
+      : "home";
   const cmdOpen = useUIStore((s) => s.cmdOpen);
   const setCmdOpen = useUIStore((s) => s.setCmdOpen);
   const emailCopied = useUIStore((s) => s.emailCopied);
@@ -61,6 +68,9 @@ export function SiteChrome({ initials, email, projects, posts, routeView }: Site
       setActiveSection("writing");
       return;
     }
+    if (pathname !== "/") {
+      return;
+    }
 
     const sectionIds = NAV_ITEMS.map((item) => item.id);
 
@@ -86,7 +96,7 @@ export function SiteChrome({ initials, email, projects, posts, routeView }: Site
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
-  }, [routeView]);
+  }, [routeView, pathname]);
 
   const navigateToHomeSection = (sectionId: string) => {
     if (routeView !== "home") {

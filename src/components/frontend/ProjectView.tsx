@@ -1,22 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import type { PostBrief, ProfileVM, ProjectBrief, ProjectVM } from "@/lib/types";
+import type { ProfileVM, ProjectVM } from "@/lib/types";
 import { useUIStore } from "@/lib/ui-store";
 import { ArticleFigure } from "./ArticleFigure";
 import { CodeBlock } from "./CodeBlock";
 import { Icon } from "./Icon";
 import { MermaidDiagram } from "./MermaidDiagram";
 import { PortfolioImage } from "./PortfolioImage";
-import { ProjectMockup } from "./ProjectMockup";
-import { SiteChrome } from "./SiteChrome";
 
 interface ProjectViewProps {
   project: ProjectVM;
   allProjects: ProjectVM[];
   profile: ProfileVM;
-  projectBriefs: ProjectBrief[];
-  postBriefs: PostBrief[];
 }
 
 const scrollToSub = (id: string) => {
@@ -24,13 +20,7 @@ const scrollToSub = (id: string) => {
   if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
 };
 
-export function ProjectView({
-  project,
-  allProjects,
-  profile,
-  projectBriefs,
-  postBriefs,
-}: ProjectViewProps) {
+export function ProjectView({ project, allProjects, profile }: ProjectViewProps) {
   const router = useRouter();
   const emailCopied = useUIStore((s) => s.emailCopied);
   const copyEmail = useUIStore((s) => s.copyEmail);
@@ -114,7 +104,11 @@ export function ProjectView({
               image={project.coverImage}
             />
           ) : (
-            <ProjectMockup type={project.mockupType} />
+            <div className="flex aspect-[4/3] w-full items-center justify-center rounded-[12px] bg-[#E7E7E1]">
+              <span className="font-mono text-xs uppercase tracking-widest text-[#878780]">
+                {project.number || "—"}
+              </span>
+            </div>
           )}
         </div>
 
@@ -263,7 +257,6 @@ export function ProjectView({
                   alt={caseStudy.figure.alt}
                   caption={caseStudy.figure.caption}
                   image={caseStudy.figure.image}
-                  preset={caseStudy.figure.preset}
                 />
               )}
             </section>
@@ -323,14 +316,6 @@ export function ProjectView({
           </button>
         </div>
       </footer>
-
-      <SiteChrome
-        email={profile.email}
-        initials={profile.initials}
-        posts={postBriefs}
-        projects={projectBriefs}
-        routeView="project"
-      />
     </div>
   );
 }
