@@ -153,6 +153,7 @@ const cover2 = await upload(
 
 const project1 = await payload.create({
   collection: "projects",
+  draft: false, // explicit: published, never a hidden draft
   data: {
     slug: "qa-pulse-ledger",
     number: "01",
@@ -207,6 +208,7 @@ const project1 = await payload.create({
 
 const project2 = await payload.create({
   collection: "projects",
+  draft: false, // explicit: published, never a hidden draft
   data: {
     slug: "qa-trace-deck",
     number: "02",
@@ -230,6 +232,7 @@ const project2 = await payload.create({
 
 const post1 = await payload.create({
   collection: "posts",
+  draft: false, // explicit: published, never a hidden draft
   data: {
     slug: "qa-offline-first-sync",
     title: "QA — Offline-First Sync Without Losing Your Mind",
@@ -274,6 +277,7 @@ const post1 = await payload.create({
 
 const post2 = await payload.create({
   collection: "posts",
+  draft: false, // explicit: published, never a hidden draft
   data: {
     slug: "qa-boring-go-postgres",
     title: "QA — One Boring Go Binary & Postgres",

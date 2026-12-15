@@ -23,6 +23,21 @@ const client = new pg.Client({ connectionString: uri });
 await client.connect();
 
 const targets = [
+  // draft/version tables (children first) — added when versions.drafts was enabled
+  "_posts_v_blocks_table_rows",
+  "_posts_v_blocks_table",
+  "_posts_v_blocks_figure",
+  "_posts_v_blocks_callout",
+  "_posts_v_blocks_code",
+  "_posts_v_blocks_heading",
+  "_posts_v_blocks_mermaid",
+  "_posts_v_blocks_paragraph",
+  "_posts_v_texts",
+  "_posts_v",
+  "_projects_v_version_metrics",
+  "_projects_v_version_case_study_highlights",
+  "_projects_v_texts",
+  "_projects_v",
   "posts_blocks_table_rows",
   "posts_blocks_table",
   "posts_blocks_figure",

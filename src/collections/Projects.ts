@@ -15,8 +15,19 @@ export const Projects: CollectionConfig = {
     useAsTitle: "title",
     group: "Content",
   },
+  /**
+   * Drafts: AI/MCP content lands as `draft` first and only appears on the
+   * public site once published. The public REST/GraphQL surface and the
+   * frontend both filter to `_status: published` for anonymous requests.
+   */
+  versions: {
+    drafts: true,
+  },
   access: {
-    read: () => true,
+    read: ({ req }) => {
+      if (req.user) return true;
+      return { _status: { equals: "published" } };
+    },
   },
   fields: [
     {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArticleView } from "@/components/frontend/ArticleView";
-import { getPortfolioData } from "@/lib/data";
+import { getArticlePageData } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
@@ -11,8 +11,7 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const { profile, posts } = await getPortfolioData();
-  const post = posts.find((p) => p.slug === slug);
+  const { post, profile } = await getArticlePageData(slug);
   if (!post) return { title: "Not found" };
   return {
     title: `${post.title} · ${profile.name}`,
@@ -22,9 +21,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ArticlePage({ params }: PageProps) {
   const { slug } = await params;
-  const { profile, posts } = await getPortfolioData();
-  const post = posts.find((p) => p.slug === slug);
+  const { post, allPosts, profile } = await getArticlePageData(slug);
   if (!post) notFound();
 
-  return <ArticleView allPosts={posts} post={post} profile={profile} />;
+  return <ArticleView allPosts={allPosts} post={post} profile={profile} />;
 }

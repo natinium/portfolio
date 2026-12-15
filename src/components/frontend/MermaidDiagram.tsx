@@ -41,7 +41,10 @@ async function getMermaid() {
     mermaidInstance.initialize({
       startOnLoad: false,
       theme: "base",
-      securityLevel: "loose",
+      // "strict" disables click callbacks and htmlLabels in diagrams. Admin
+      // (or AI-authored) Mermaid source is untrusted content — strict keeps a
+      // compromised diagram from executing scripts or raw HTML.
+      securityLevel: "strict",
       themeVariables: THEME_VARIABLES,
     });
     mermaidInitialized = true;

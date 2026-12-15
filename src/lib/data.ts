@@ -265,6 +265,13 @@ function buildCategoryLists(
   };
 }
 
+/**
+ * Public-site filter: only published docs. The Local API defaults to
+ * `draft: false`, but the explicit `_status` where-clause keeps the intent
+ * clear and double-locks the door against draft leakage on every query.
+ */
+const publishedOnly = { _status: { equals: "published" as "published" } };
+
 export async function getPortfolioData(): Promise<PortfolioData> {
   const payload = await getPayload({ config });
 
@@ -274,13 +281,15 @@ export async function getPortfolioData(): Promise<PortfolioData> {
       collection: "projects",
       sort: "number",
       depth: 1,
-      limit: 50,
+      limit: 100,
+      where: publishedOnly,
     }),
     payload.find({
       collection: "posts",
       sort: "-date",
       depth: 1,
-      limit: 50,
+      limit: 100,
+      where: publishedOnly,
     }),
     payload.find({ collection: "categories", sort: "title", depth: 0, limit: 100 }),
   ]);
@@ -323,7 +332,8 @@ export async function getChromeData(): Promise<{
       collection: "projects",
       sort: "number",
       depth: 1,
-      limit: 50,
+      limit: 100,
+      where: publishedOnly,
       select: {
         slug: true,
         title: true,
@@ -336,7 +346,8 @@ export async function getChromeData(): Promise<{
       collection: "posts",
       sort: "-date",
       depth: 1,
-      limit: 50,
+      limit: 100,
+      where: publishedOnly,
       select: { slug: true, title: true, category: true, readTime: true },
     }),
   ]);
@@ -361,4 +372,54 @@ export async function getChromeData(): Promise<{
       readTime: p.readTime || null,
     })),
   };
+}
+
+/**
+ * Dedicated slug lookups for the detail routes. Querying the DB directly
+ * (instead of filtering the cached 50-item list in memory) means
+ * /articles/[slug] and /projects/[slug] resolve correctly no matter how
+ * large the collections grow. Drafts are never returned here.
+ */
+export async function getPostBySlug(slug: string): Promise<PostVM | null> {
+  const payload = await getPayload({ config });
+  const result = await payload.find({
+    collection: "posts",
+    depth: 1,
+    limit: 1,
+    where: { and: [{ slug: { equals: slug } }, publishedOnly] },
+  });
+  const doc = result.docs[0];
+  return doc ? mapPost(doc) : null;
+}
+
+export async function getProjectBySlug(slug: string): Promise<ProjectVM | null> {
+  const payload = await getPayload({ config });
+  const result = await payload.find({
+    collection: "projects",
+    depth: 1,
+    limit: 1,
+    where: { and: [{ slug: { equals: slug } }, publishedOnly] },
+  });
+  const doc = result.docs[0];
+  return doc ? mapProject(doc) : null;
+}
+
+/** Everything the article detail page needs, fetched in one parallel round trip. */
+export async function getArticlePageData(slug: string): Promise<{
+  post: PostVM | null;
+  allPosts: PostVM[];
+  profile: ProfileVM;
+}> {
+  const [post, portfolio] = await Promise.all([getPostBySlug(slug), getPortfolioData()]);
+  return { post, allPosts: portfolio.posts, profile: portfolio.profile };
+}
+
+/** Everything the project detail page needs, fetched in one parallel round trip. */
+export async function getProjectPageData(slug: string): Promise<{
+  project: ProjectVM | null;
+  allProjects: ProjectVM[];
+  profile: ProfileVM;
+}> {
+  const [project, portfolio] = await Promise.all([getProjectBySlug(slug), getPortfolioData()]);
+  return { project, allProjects: portfolio.projects, profile: portfolio.profile };
 }
