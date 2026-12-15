@@ -82,9 +82,9 @@ The whole stack fits on free tiers. Three accounts, ten minutes.
 
 ### 2. Media — Cloudflare R2
 
-1. In the Cloudflare dashboard, create an R2 bucket and a **public** bucket domain (R2 → Settings → Public access).
-2. Create an R2 API token with _Object Read & Write_ scope.
-3. Fill the `S3_*` variables and `NEXT_PUBLIC_R2_PUBLIC_URL` in `.env`. Without them the app falls back to local-disk storage, which is fine for development.
+1. In the Cloudflare dashboard, create an R2 bucket and an **R2 API token** with _Object Read & Write_ scope (R2 → Manage R2 API Tokens).
+2. Fill the `S3_*` variables in `.env`. That's it — uploaded files are served through your app's own streaming route (`GET /api/media/file/<filename>`), so no public bucket settings are required.
+3. _Optional, recommended in production:_ bind a public domain to the bucket (R2 → Settings → Public access — the free `r2.dev` dev domain or a custom domain) and set it as `NEXT_PUBLIC_R2_PUBLIC_URL`. Images are then served straight from R2 instead of proxied through the app. Redeploy after adding it.
 
 ### 3. Hosting — Vercel
 
@@ -96,15 +96,15 @@ Branch model: `main` is production (auto-deploys), `dev` is the working branch.
 
 ## Environment variables
 
-| Variable                                    | Required  | Description                                                     |
-| ------------------------------------------- | --------- | --------------------------------------------------------------- |
-| `DATABASE_URI`                              | yes       | Postgres connection string (Neon pooled URL in production)      |
-| `PAYLOAD_SECRET`                            | yes       | Secret for Payload sessions/encryption — `openssl rand -hex 32` |
-| `S3_BUCKET`                                 | for media | R2 bucket name                                                  |
-| `S3_ENDPOINT`                               | for media | `https://<account_id>.r2.cloudflarestorage.com`                 |
-| `S3_REGION`                                 | for media | `auto`                                                          |
-| `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | for media | R2 API token credentials                                        |
-| `NEXT_PUBLIC_R2_PUBLIC_URL`                 | for media | Public bucket URL used to render images                         |
+| Variable                                    | Required  | Description                                                                                                  |
+| ------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URI`                              | yes       | Postgres connection string (Neon pooled URL in production)                                                   |
+| `PAYLOAD_SECRET`                            | yes       | Secret for Payload sessions/encryption — `openssl rand -hex 32`                                              |
+| `S3_BUCKET`                                 | for media | R2 bucket name                                                                                               |
+| `S3_ENDPOINT`                               | for media | `https://<account_id>.r2.cloudflarestorage.com`                                                              |
+| `S3_REGION`                                 | for media | `auto`                                                                                                       |
+| `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | for media | R2 API token credentials                                                                                     |
+| `NEXT_PUBLIC_R2_PUBLIC_URL`                 | optional  | Public bucket domain (r2.dev or custom) — serves media straight from R2 instead of the app's streaming route |
 
 ## Content management
 
@@ -157,10 +157,32 @@ The site ships with a built-in **MCP (Model Context Protocol) server** at `/api/
 **How it works**
 
 - Auth uses **MCP API keys** (admin → _MCP → API Keys_). Each key is bound to your user, and you can toggle every capability per key (find/create/update per collection, each custom tool, each prompt) — revoking one takes effect immediately.
-- Collections are exposed **find-only**. All writes go through typed custom tools: `portfolio_overview`, `upsert_article`, `upsert_project`, `upsert_category`, `upload_media`, `set_publish_status`, `list_messages`, `mark_message_read` — plus guided prompts (`draft-technical-article`, `draft-project-case-study`).
-- Everything is **draft-first**: `upsert_article` / `upsert_project` land as drafts unless you pass `publish: true`, and publishing happens explicitly via `set_publish_status`. There is no delete tool — deletes stay manual in the admin.
-- `upload_media` accepts base64 or a public https URL (SSRF-guarded, 4 MB limit, images only — no SVG).
+- Collections are exposed **find-only**. All writes go through typed custom tools, and everything is **draft-first**: `upsert_article` / `upsert_project` land as drafts unless you pass `publish: true`, and publishing happens explicitly via `set_publish_status`. There is no delete tool — deletes stay manual in the admin.
+- Every request runs through Payload's Local API with `overrideAccess: false`, so the real collection access rules always apply — the server can never read or write more than the key's user can.
+- `upload_media` accepts base64 or a public https URL (SSRF-guarded, 4 MB limit, images only — no SVG) and stores it in your configured storage (Cloudflare R2 in production, local disk in dev).
 - Articles can be authored in **plain Markdown**: a deterministic parser converts headings, paragraphs, `inline code`, fenced code blocks (`ts/js/go/dart/sql/yaml/python`, optionally `lang:filename`), ```mermaid diagrams, `![alt](media:<id>)` figures, `>` callouts and GFM tables into the site's exact content blocks.
+
+**Tools** — 15 in total: five collection readers, two site-settings tools and eight workflow tools, plus two guided prompts.
+
+| Tool                                                                   | What it does                                                                                |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `findPosts` `findProjects` `findCategories` `findMedia` `findMessages` | Read/list docs per collection (list responses are slimmed to keep context windows clean)    |
+| `findSiteSettings` / `updateSiteSettings`                              | Read or edit the profile global — bio, fact sheet, headings, socials, stack, experience     |
+| `portfolio_overview`                                                   | Content inventory: counts, recent posts/projects, profile snapshot — the natural first call |
+| `upsert_article`                                                       | Create or update a post from Markdown or block JSON (`publish: false` → draft)              |
+| `upsert_project`                                                       | Create or update a project case study (`publish: false` → draft)                            |
+| `upsert_category`                                                      | Create or update a category (kind + icon enums validated)                                   |
+| `upload_media`                                                         | Upload an image (base64 or URL) and return its media id for figures/covers                  |
+| `set_publish_status`                                                   | Publish or unpublish a post/project explicitly                                              |
+| `list_messages` / `mark_message_read`                                  | Read the contact-form inbox and toggle read state                                           |
+| prompts: `draft-technical-article`, `draft-project-case-study`         | Guided workflows that walk the model through the matching tool sequence                     |
+
+**Set up a key**
+
+1. Open `/admin` → **MCP → API Keys → Create New**.
+2. Pick the capabilities the key should have — e.g. `find` on every collection, find + update on `site-settings` only if you want agents editing your profile, and the workflow tools you plan to use. Every checkbox can be flipped later; changes apply immediately.
+3. Save the generated key in your password manager — it's encrypted at rest and won't be shown again.
+4. Never commit `.mcp.json` or `.cursor/mcp.json` — both paths are already git-ignored.
 
 **Connect a client**
 
@@ -173,23 +195,23 @@ Claude Code — `.mcp.json` at the project root (git-ignored by default):
   "mcpServers": {
     "portfolio": {
       "type": "http",
-      "url": "http://localhost:3000/api/mcp",
+      "url": "https://your-site.vercel.app/api/mcp",
       "headers": { "Authorization": "Bearer <YOUR-MCP-KEY>" }
     }
   }
 }
 ```
 
+Or one line: `claude mcp add --transport http portfolio https://your-site.vercel.app/api/mcp --header "Authorization: Bearer <YOUR-MCP-KEY>"`.
+
 Cursor — same JSON in `.cursor/mcp.json`. Claude Desktop — put the same server object under `mcpServers` in `claude_desktop_config.json` (or use [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) if your build doesn't support HTTP transports).
 
 Quick sanity check from a terminal:
 
 ```bash
-npx @modelcontextprotocol/inspector --cli http://localhost:3000/api/mcp \
+npx @modelcontextprotocol/inspector --cli https://your-site.vercel.app/api/mcp \
   --header "Authorization: Bearer <YOUR-MCP-KEY>" --method tools/list
 ```
-
-Never commit `.mcp.json`, `.cursor/mcp.json` or keys — both paths are already in `.gitignore`.
 
 ## Contributing
 
