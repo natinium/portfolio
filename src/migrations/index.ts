@@ -2,6 +2,7 @@ import * as migration_20261212_084035_init_content_model from './20261212_084035
 import * as migration_20261214_100743 from './20261214_100743';
 import * as migration_20261214_114924_drop_legacy_single_page_fields from './20261214_114924_drop_legacy_single_page_fields';
 import * as migration_20261214_114938_add_taxonomy_and_profile_extensions from './20261214_114938_add_taxonomy_and_profile_extensions';
+import * as migration_20261215_083630 from './20261215_083630';
 
 export const migrations = [
   {
@@ -22,6 +23,11 @@ export const migrations = [
   {
     up: migration_20261214_114938_add_taxonomy_and_profile_extensions.up,
     down: migration_20261214_114938_add_taxonomy_and_profile_extensions.down,
-    name: '20261214_114938_add_taxonomy_and_profile_extensions'
+    name: '20261214_114938_add_taxonomy_and_profile_extensions',
+  },
+  {
+    up: migration_20261215_083630.up,
+    down: migration_20261215_083630.down,
+    name: '20261215_083630'
   },
 ];

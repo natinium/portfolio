@@ -12,6 +12,7 @@ import { Posts } from "./collections/Posts";
 import { Projects } from "./collections/Projects";
 import { Users } from "./collections/Users";
 import { SiteSettings } from "./globals/SiteSettings";
+import { mcpServerPlugin } from "./plugins/mcp";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -59,6 +60,7 @@ export default buildConfig({
   }),
   sharp,
   plugins: [
+    mcpServerPlugin,
     ...(hasR2
       ? [
           s3Storage({
