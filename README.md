@@ -156,7 +156,7 @@ The site ships with a built-in **MCP (Model Context Protocol) server** at `/api/
 
 **How it works**
 
-- Auth uses **MCP API keys** (admin → *MCP → API Keys*). Each key is bound to your user, and you can toggle every capability per key (find/create/update per collection, each custom tool, each prompt) — revoking one takes effect immediately.
+- Auth uses **MCP API keys** (admin → _MCP → API Keys_). Each key is bound to your user, and you can toggle every capability per key (find/create/update per collection, each custom tool, each prompt) — revoking one takes effect immediately.
 - Collections are exposed **find-only**. All writes go through typed custom tools: `portfolio_overview`, `upsert_article`, `upsert_project`, `upsert_category`, `upload_media`, `set_publish_status`, `list_messages`, `mark_message_read` — plus guided prompts (`draft-technical-article`, `draft-project-case-study`).
 - Everything is **draft-first**: `upsert_article` / `upsert_project` land as drafts unless you pass `publish: true`, and publishing happens explicitly via `set_publish_status`. There is no delete tool — deletes stay manual in the admin.
 - `upload_media` accepts base64 or a public https URL (SSRF-guarded, 4 MB limit, images only — no SVG).
