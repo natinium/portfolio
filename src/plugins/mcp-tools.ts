@@ -576,8 +576,24 @@ export const portfolioTools: MCPToolDef[] = [
           coverImageId = coverRef;
         }
 
+        const existing = await req.payload.find({
+          collection: "posts",
+          depth: 0,
+          limit: 1,
+          overrideAccess: false,
+          req,
+          where: { slug: { equals: args.slug } },
+        });
+        const isNew = existing.docs.length === 0;
+
         const publish = args.publish === true;
-        const date = args.date ?? new Date().toISOString();
+        // Default the publish date to "now" only on CREATE; on UPDATE an
+        // omitted date must preserve the existing one (an AI editing an old
+        // article should not silently re-stamp its publish date).
+        const fallbackDate = isNew
+          ? new Date().toISOString()
+          : new Date(existing.docs[0].date ?? new Date()).toISOString();
+        const date = args.date ?? fallbackDate;
         const readTime = args.readTime ?? estimateReadTime(blocks);
 
         const data = {
@@ -593,33 +609,23 @@ export const portfolioTools: MCPToolDef[] = [
           _status: publish ? ("published" as const) : ("draft" as const),
         };
 
-        const existing = await req.payload.find({
-          collection: "posts",
-          depth: 0,
-          limit: 1,
-          overrideAccess: false,
-          req,
-          where: { slug: { equals: args.slug } },
-        });
-
-        const doc =
-          existing.docs.length > 0
-            ? await req.payload.update({
-                collection: "posts",
-                id: existing.docs[0].id,
-                data,
-                overrideAccess: false,
-                req,
-              })
-            : await req.payload.create({
-                collection: "posts",
-                data,
-                overrideAccess: false,
-                req,
-              });
+        const doc = isNew
+          ? await req.payload.create({
+              collection: "posts",
+              data,
+              overrideAccess: false,
+              req,
+            })
+          : await req.payload.update({
+              collection: "posts",
+              id: existing.docs[0].id,
+              data,
+              overrideAccess: false,
+              req,
+            });
 
         return ok({
-          action: existing.docs.length > 0 ? "updated" : "created",
+          action: isNew ? "created" : "updated",
           id: doc.id,
           slug: doc.slug,
           status: doc._status ?? (publish ? "published" : "draft"),
