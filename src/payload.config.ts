@@ -64,7 +64,24 @@ export default buildConfig({
     ...(hasR2
       ? [
           s3Storage({
-            collections: { media: true },
+            collections: {
+              media: {
+                /**
+                 * By default upload docs store `/api/media/file/<filename>` and
+                 * the storage plugin streams the object from R2 through the
+                 * app's own (authenticated) static route — works with zero
+                 * config. Setting NEXT_PUBLIC_R2_PUBLIC_URL (a bucket-bound
+                 * custom domain or the bucket's r2.dev domain) serves images
+                 * straight from R2's public edge instead; add it to Vercel and
+                 * redeploy, and every media doc (old and new) picks it up.
+                 */
+                generateFileURL: ({ filename, prefix }) => {
+                  const key = prefix ? `${prefix.replace(/\/+$/, "")}/${filename}` : filename;
+                  const base = process.env.NEXT_PUBLIC_R2_PUBLIC_URL?.replace(/\/+$/, "");
+                  return base ? `${base}/${key}` : `/api/media/file/${filename}`;
+                },
+              },
+            },
             bucket: process.env.S3_BUCKET as string,
             config: {
               credentials: {
