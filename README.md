@@ -100,7 +100,6 @@ Branch model: `main` is production (auto-deploys), `dev` is the working branch.
 | ------------------------------------------- | --------- | --------------------------------------------------------------- |
 | `DATABASE_URI`                              | yes       | Postgres connection string (Neon pooled URL in production)      |
 | `PAYLOAD_SECRET`                            | yes       | Secret for Payload sessions/encryption — `openssl rand -hex 32` |
-| `NEXT_PUBLIC_SERVER_URL`                    | yes       | Public origin, e.g. `https://your-site.vercel.app`              |
 | `S3_BUCKET`                                 | for media | R2 bucket name                                                  |
 | `S3_ENDPOINT`                               | for media | `https://<account_id>.r2.cloudflarestorage.com`                 |
 | `S3_REGION`                                 | for media | `auto`                                                          |
@@ -117,6 +116,8 @@ Branch model: `main` is production (auto-deploys), `dev` is the working branch.
 | **Categories**              | Taxonomy behind the writing/projects filters                                                           |
 | **Messages**                | Contact-form inbox — readable only in the admin                                                        |
 | **Media**                   | All uploads (R2 in production)                                                                         |
+
+Articles and projects support **drafts**: anything saved as a draft stays invisible to the public until you hit Publish — the frontend and the public REST/GraphQL API only ever see published docs.
 
 Useful utilities (all run with `node --env-file=.env`):
 
@@ -143,9 +144,52 @@ src/
   components/         frontend/ — design-system components (dock, command
                       palette, code blocks, mermaid renderer)
   hooks/              Field hooks (slug sanitization)
-  lib/                Data loading + view-model mappers
+  lib/                Data loading + view-model mappers, MCP helpers
+                      (markdown→blocks parser, SSRF guard, schemas)
   migrations/         Idempotent Postgres migrations (applied at build)
+  plugins/            MCP server (tools, prompts, access wiring)
 ```
+
+## AI content via MCP
+
+The site ships with a built-in **MCP (Model Context Protocol) server** at `/api/mcp`, so you can write posts, projects and profile updates from Claude Code, Cursor or Claude Desktop — draft-first, with access control enforced end to end.
+
+**How it works**
+
+- Auth uses **MCP API keys** (admin → *MCP → API Keys*). Each key is bound to your user, and you can toggle every capability per key (find/create/update per collection, each custom tool, each prompt) — revoking one takes effect immediately.
+- Collections are exposed **find-only**. All writes go through typed custom tools: `portfolio_overview`, `upsert_article`, `upsert_project`, `upsert_category`, `upload_media`, `set_publish_status`, `list_messages`, `mark_message_read` — plus guided prompts (`draft-technical-article`, `draft-project-case-study`).
+- Everything is **draft-first**: `upsert_article` / `upsert_project` land as drafts unless you pass `publish: true`, and publishing happens explicitly via `set_publish_status`. There is no delete tool — deletes stay manual in the admin.
+- `upload_media` accepts base64 or a public https URL (SSRF-guarded, 4 MB limit, images only — no SVG).
+- Articles can be authored in **plain Markdown**: a deterministic parser converts headings, paragraphs, `inline code`, fenced code blocks (`ts/js/go/dart/sql/yaml/python`, optionally `lang:filename`), ```mermaid diagrams, `![alt](media:<id>)` figures, `>` callouts and GFM tables into the site's exact content blocks.
+
+**Connect a client**
+
+The endpoint is Streamable HTTP: `https://your-site.vercel.app/api/mcp` (locally: `http://localhost:3000/api/mcp`). Send the key as `Authorization: Bearer <MCP API key>`.
+
+Claude Code — `.mcp.json` at the project root (git-ignored by default):
+
+```json
+{
+  "mcpServers": {
+    "portfolio": {
+      "type": "http",
+      "url": "http://localhost:3000/api/mcp",
+      "headers": { "Authorization": "Bearer <YOUR-MCP-KEY>" }
+    }
+  }
+}
+```
+
+Cursor — same JSON in `.cursor/mcp.json`. Claude Desktop — put the same server object under `mcpServers` in `claude_desktop_config.json` (or use [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) if your build doesn't support HTTP transports).
+
+Quick sanity check from a terminal:
+
+```bash
+npx @modelcontextprotocol/inspector --cli http://localhost:3000/api/mcp \
+  --header "Authorization: Bearer <YOUR-MCP-KEY>" --method tools/list
+```
+
+Never commit `.mcp.json`, `.cursor/mcp.json` or keys — both paths are already in `.gitignore`.
 
 ## Contributing
 
